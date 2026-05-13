@@ -1,0 +1,39 @@
+# Node modules (too large to push)
+node_modules/
+*/node_modules/
+
+# Environment variables (secrets)
+.env
+.env.local
+.env.*.local
+
+# Build files
+build/
+dist/
+*/build/
+*/dist/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# React specific
+.cache/
+.parcel-cache/
+
+# Database
+*.sql.bak
+node_modules
