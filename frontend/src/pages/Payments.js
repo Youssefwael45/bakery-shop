@@ -1,215 +1,90 @@
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import DataTable from '../components/DataTable';
-import {
-  getPayments,
-  createPayment,
-  updatePayment,
-  deletePayment,
-  getUsers,
-  getOrders
-} from '../services/api';
-import { Alert, Snackbar } from '@mui/material';
-import { useAuth } from '../contexts/Authcontext';
+﻿import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Link } from 'react-router-dom';
+import '../assets/style.css';
 
-const Tickets = () => {
-  const [error, setError] = useState(null);
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [users, setUsers] = useState([]);
-  const [orders, setOrders] = useState([]);
-  const { isAdmin, isOrganizer, isAttendee } = useAuth();
-
-  const canCreateTicket = useMemo(() => isAdmin() || isOrganizer(), [isAdmin, isOrganizer]);
-  const canEditTicket = useMemo(() => isAdmin() || isOrganizer(), [isAdmin, isOrganizer]);
-  const canDeleteTicket = useMemo(() => isAdmin() || isOrganizer(), [isAdmin, isOrganizer]);
-
-  const handleError = useCallback((err) => {
-    console.error('API Error:', err);
-    const errorMessage = err.response?.data?.Message ||
-                       err.response?.data?.message ||
-                       err.message ||
-                       'An error occurred';
-    setError(errorMessage);
-    setSnackbarOpen(true);
-    return Promise.reject(err);
-  }, []);
-
-  const canModifyTicketRow = useCallback(() => isAdmin() || isOrganizer(), [isAdmin, isOrganizer]);
+function Payments() {
+  const [payments, setPayments] = useState([]);
 
   useEffect(() => {
-    const fetchLookups = async () => {
-      try {
-        const [usersRes, ordersRes] = await Promise.all([getUsers(), getOrders()]);
-        setUsers(usersRes.data || []);
-        setOrders(ordersRes.data || []);
-      } catch (err) {
-        handleError(err);
-      }
-    };
-    fetchLookups();
-  }, [handleError]);
-
-  const fetchTicketsForTable = useCallback(async () => {
-    try {
-      const response = await getPayments();
-      let allPayments = response.data || [];
-      if (isAttendee()) {
-        allPayments = [];
-      }
-      return allPayments;
-    } catch (err) {
-      handleError(err);
-      return [];
-    }
-  }, [isAttendee, handleError]);
-
-  const columns = [
-    { field: 'id', headerName: 'ID', width: 70 },
-    {
-      field: 'orders_id',
-      headerName: 'Order ID',
-      width: 200,
-      type: 'singleSelect',
-      valueOptions: orders.map((o) => ({
-        value: o.id,
-        label: `${o.id} - ${o.status || 'order'}`
-      })),
-      valueFormatter: (value) => {
-        const raw = value && typeof value === 'object' ? value.value : value;
-        const selected = orders.find((o) => Number(o.id) === Number(raw));
-        return selected ? `${selected.id} - ${selected.status || 'order'}` : raw || '';
-      },
-      editable: true
-    },
-    {
-      field: 'user_id',
-      headerName: 'User ID',
-      width: 220,
-      type: 'singleSelect',
-      valueOptions: users.map((u) => ({
-        value: u.id,
-        label: `${u.id} - ${u.name}`
-      })),
-      valueFormatter: (value) => {
-        const raw = value && typeof value === 'object' ? value.value : value;
-        const selected = users.find((u) => Number(u.id) === Number(raw));
-        return selected ? `${selected.id} - ${selected.name}` : raw || '';
-      },
-      editable: true
-    },
-    {
-      field: 'payment_method',
-      headerName: 'Method',
-      width: 180,
-      editable: true
-    },
-    {
-      field: 'amount',
-      headerName: 'Amount',
-      width: 130,
-      editable: true
-    },
-    {
-      field: 'payment_date',
-      headerName: 'Payment Date',
-      width: 180,
-      editable: true
-    },
-  ];
-
-  const handleCreate = async (ticket) => {
-    try {
-      const payload = {
-        orders_id: Number(ticket.orders_id),
-        user_id: Number(ticket.user_id),
-        payment_method: ticket.payment_method,
-        amount: Number(ticket.amount),
-        payment_date: ticket.payment_date
-      };
-      if (!payload.orders_id || isNaN(payload.orders_id)) {
-        throw new Error("Order ID is required and must be a valid number.");
-      }
-      if (!payload.user_id || isNaN(payload.user_id)) {
-        throw new Error("User ID is required and must be a valid number.");
-      }
-      if (!payload.payment_method) {
-        throw new Error("Payment method is required.");
-      }
-      if (!payload.amount || isNaN(payload.amount)) {
-        throw new Error("Amount is required and must be a valid number.");
-      }
-      const response = await createPayment(payload);
-      return response.data;
-    } catch (err) {
-      return handleError(err);
-    }
-  };
-
-  const handleUpdate = async (id, ticket) => {
-    try {
-      const payload = {
-        orders_id: Number(ticket.orders_id),
-        user_id: Number(ticket.user_id),
-        payment_method: ticket.payment_method,
-        amount: Number(ticket.amount),
-        payment_date: ticket.payment_date
-      };
-      if (!payload.orders_id || isNaN(payload.orders_id)) {
-        throw new Error("Order ID is required and must be a valid number.");
-      }
-      if (!payload.user_id || isNaN(payload.user_id)) {
-        throw new Error("User ID is required and must be a valid number.");
-      }
-      if (!payload.payment_method) {
-        throw new Error("Payment method is required.");
-      }
-      if (!payload.amount || isNaN(payload.amount)) {
-        throw new Error("Amount is required and must be a valid number.");
-      }
-      const response = await updatePayment(id, payload);
-      return response.data;
-    } catch (err) {
-      return handleError(err);
-    }
-  };
+    axios.get(`${process.env.REACT_APP_API_URL}/payments`)
+      .then(response => setPayments(response.data))
+      .catch(error => console.error('Error fetching payments:', error));
+  }, []);
 
   const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this payment?')) return;
     try {
-      await deletePayment(id);
+      await axios.delete(`${process.env.REACT_APP_API_URL}/payments`, { params: { id } });
+      setPayments(payments.filter(p => p.id !== id));
     } catch (err) {
-      return handleError(err);
+      console.error('Delete failed:', err);
+      alert('Failed to delete the payment.');
+    }
+  };
+
+  const getMethodClass = (method) => {
+    switch (method?.toLowerCase()) {
+      case 'cash': return 'badge badge-success';
+      case 'card': return 'badge badge-info';
+      case 'online': return 'badge badge-secondary';
+      default: return 'badge badge-secondary';
     }
   };
 
   return (
-    <div style={{ padding: '20px' }}>
-      <h1>Payments</h1>
-      <DataTable
-        columns={columns}
-        fetchData={fetchTicketsForTable}
-        createData={handleCreate}
-        updateData={handleUpdate}
-        deleteData={handleDelete}
-        entityName="payment"
-        canCreate={canCreateTicket}
-        canEdit={canEditTicket}
-        canDelete={canDeleteTicket}
-        canModifyRow={canModifyTicketRow}
-      />
-      <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={6000}
-        onClose={() => setSnackbarOpen(false)}
-      >
-        <Alert
-          severity="error"
-          onClose={() => setSnackbarOpen(false)}
-          sx={{ width: '100%' }}
-        >
-          {error}
-        </Alert>
-      </Snackbar>
+    <div className="content-wrapper">
+      <div className="page-header">
+        <div>
+          <h1>Payments</h1>
+          <p>Manage payment transactions</p>
+        </div>
+        <Link to="/payments/create" className="btn btn-primary">+ Add Payment</Link>
+      </div>
+
+      <div className="table-container">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date</th>
+              <th>Method</th>
+              <th>Amount</th>
+              <th>User ID</th>
+              <th>Order ID</th>
+              <th style={{ textAlign: 'center' }}>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {payments.length > 0 ? payments.map(payment => (
+              <tr key={payment.id}>
+                <td>{payment.id}</td>
+                <td>{payment.payments_payment_date ? new Date(payment.payments_payment_date).toLocaleDateString() : '-'}</td>
+                <td><span className={getMethodClass(payment.payments_payment_method)}>{payment.payments_payment_method}</span></td>
+                <td>${parseFloat(payment.payments_amount || 0).toFixed(2)}</td>
+                <td>{payment.payments_user_id}</td>
+                <td>{payment.payments_orders_id}</td>
+                <td className="actions-cell">
+                  <Link to={`/payments/edit/${payment.id}`} className="btn-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                    </svg>
+                  </Link>
+                  <button className="btn-icon" onClick={() => handleDelete(payment.id)}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#dc3545" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            )) : (
+              <tr><td colSpan="7" style={{ textAlign: 'center', padding: '20px' }}>No payments found</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
-};
+}
 
-export default Tickets;
+export default Payments;

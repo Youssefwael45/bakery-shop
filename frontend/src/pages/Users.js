@@ -1,174 +1,89 @@
-import React, { useState, useMemo, useCallback } from 'react';
-import DataTable from '../components/DataTable';
-import {
-  getUsers,
-  createUser,
-  updateUser,
-  deleteUser
-} from '../services/api';
-import { Alert, Snackbar } from '@mui/material';
-import { useAuth } from '../contexts/Authcontext'; // Import useAuth
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Link } from 'react-router-dom';
+import '../assets/style.css';
 
-const Users = () => {
-  const [error, setError] = useState(null);
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const { isAdmin } = useAuth(); // Get isAdmin from auth context
+function Users() {
+  const [users, setUsers] = useState([]);
 
-  // Permissions for this page (Users page is admin-only for modifications)
-  const canCreateUser = useMemo(() => isAdmin(), [isAdmin]);
-  const canEditUser = useMemo(() => isAdmin(), [isAdmin]);
-  const canDeleteUser = useMemo(() => isAdmin(), [isAdmin]);
-
-  const columns = [
-    { field: 'id', headerName: 'ID', width: 70 },
-    {
-      field: 'name',
-      headerName: 'Name',
-      width: 200,
-      editable: true
-    },
-    {
-      field: 'email',
-      headerName: 'Email',
-      width: 250,
-      editable: true
-    },
-    {
-      field: 'role',
-      headerName: 'Role',
-      width: 120,
-      editable: true,
-      type: 'singleSelect',
-      valueOptions: ['admin', 'organizer', 'customer']
-    },
-    {
-      field: 'Phone_number',
-      headerName: 'Phone Number',
-      width: 160,
-      editable: true
-    },
-    {
-      field: 'Address',
-      headerName: 'Address',
-      width: 220,
-      editable: true
-    },
-    {
-      field: 'created_at',
-      headerName: 'Created At',
-      width: 180,
-      valueFormatter: (value) => {
-        const dateValue = value && typeof value === 'object' ? value.value : value;
-        if (!dateValue) return '';
-        const parsed = new Date(dateValue);
-        return Number.isNaN(parsed.getTime()) ? String(dateValue) : parsed.toLocaleString();
-      },
-      editable: false
-    }
-  ];
-
-  const handleError = useCallback((error) => {
-    console.error('API Error:', error);
-    let errorMessage = 'An error occurred';
-
-    if (error.response) {
-      errorMessage = error.response.data?.Message ||
-                    error.response.data?.error ||
-                    JSON.stringify(error.response.data);
-    } else if (error.request) {
-      errorMessage = 'No response received from server';
-    } else {
-      errorMessage = error.message;
-    }
-
-    setError(errorMessage);
-    setSnackbarOpen(true);
-    return Promise.reject(error);
+  useEffect(() => {
+    axios.get(`${process.env.REACT_APP_API_URL}/users`)
+      .then(response => setUsers(response.data))
+      .catch(error => console.error('Error fetching users:', error));
   }, []);
 
-  const handleCreate = async (user) => {
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this user?')) return;
     try {
-      // The payload directly matches what api.js expects (which then matches backend)
-      const payload = {
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        password: user.password,
-        phone_number: user.Phone_number,
-        address: user.Address
-      };
-
-      console.log('Create Payload:', payload);
-      const response = await createUser(payload);
-      return response.data;
-    } catch (error) {
-      return handleError(error);
-    }
-  };
-
-  const handleUpdate = async (id, user) => {
-    try {
-      // The payload directly matches what api.js expects (which then matches backend)
-      const payload = {
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        password: user.password, // Include password if it was changed
-        phone_number: user.Phone_number,
-        address: user.Address
-      };
-
-      console.log('Update Payload:', payload);
-      const response = await updateUser(id, payload);
-      return response.data;
-    } catch (error) {
-      return handleError(error);
-    }
-  };
-
-  // fetchData for DataTable. Users page doesn't have complex initial data dependencies.
-  const fetchUsersForTable = useCallback(async () => {
-    try {
-      const response = await getUsers();
-      return response.data || [];
+      await axios.delete(`${process.env.REACT_APP_API_URL}/users`, { params: { id } });
+      setUsers(users.filter(u => u.id !== id));
     } catch (err) {
-      handleError(err);
-      return [];
+      console.error('Delete failed:', err);
+      alert('Failed to delete the user.');
     }
-  }, [handleError]);
+  };
 
+  const getRoleClass = (role) => {
+    switch (role?.toLowerCase()) {
+      case 'admin': return 'badge badge-danger';
+      case 'manager': return 'badge badge-warning';
+      default: return 'badge badge-secondary';
+    }
+  };
 
   return (
-    <div style={{ padding: '20px' }}>
-      <h1>Users</h1>
-      <DataTable
-        columns={columns}
-        fetchData={fetchUsersForTable} // Use the custom fetchData function
-        createData={handleCreate}
-        updateData={handleUpdate}
-        deleteData={deleteUser}
-        entityName="user"
-        canCreate={canCreateUser}
-        canEdit={canEditUser}
-        canDelete={canDeleteUser}
-        canModifyRow={() => true}
-      />
+    <div className="content-wrapper">
+      <div className="page-header">
+        <div>
+          <h1>Users</h1>
+          <p>Manage bakery system users</p>
+        </div>
+        <Link to="/users/create" className="btn btn-primary">+ Add User</Link>
+      </div>
 
-      <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={6000}
-        onClose={() => setSnackbarOpen(false)}
-      >
-        <Alert
-          severity="error"
-          onClose={() => setSnackbarOpen(false)}
-          sx={{ width: '100%' }}
-        >
-          {error}
-        </Alert>
-      </Snackbar>
+      <div className="table-container">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Phone</th>
+              <th>Address</th>
+              <th style={{ textAlign: 'center' }}>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.length > 0 ? users.map(user => (
+              <tr key={user.id}>
+                <td>{user.id}</td>
+                <td>{user.user_name}</td>
+                <td>{user.user_email}</td>
+                <td><span className={getRoleClass(user.user_role)}>{user.user_role}</span></td>
+                <td>{user.user_Phone_number}</td>
+                <td>{user.user_Address}</td>
+                <td className="actions-cell">
+                  <Link to={`/users/edit/${user.id}`} className="btn-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                    </svg>
+                  </Link>
+                  <button className="btn-icon" onClick={() => handleDelete(user.id)}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#dc3545" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            )) : (
+              <tr><td colSpan="7" style={{ textAlign: 'center', padding: '20px' }}>No users found</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
-};
+}
 
 export default Users;

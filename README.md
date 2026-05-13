@@ -104,13 +104,31 @@ You can import the API endpoints into Postman:
 
 ### Installation
 
-All dependencies are already installed. Just run:
+On your current machine or a new machine:
 
 ```bash
-npm run run-all
+npm install
+cd backend && npm install
+cd ..\frontend && npm install
+cd ..
+copy backend\.env.example backend\.env
+copy frontend\.env.example frontend\.env.development
 ```
 
-This starts **both backend and frontend** simultaneously!
+Then update `backend/.env` with your local MySQL credentials and import `bakery_shop.sql`.
+`frontend/.env.development` should keep `REACT_APP_API_URL=http://localhost:5000/api` for local development.
+
+Start both apps with either command:
+
+```bash
+npm start
+```
+
+```powershell
+.\runAll.ps1
+```
+
+This starts **both backend and frontend** simultaneously.
 
 - **Backend**: http://localhost:5000
 - **Frontend**: http://localhost:3000
@@ -254,7 +272,7 @@ function Products() {
 
 **Start both servers:**
 ```bash
-npm run run-all
+npm start
 ```
 
 **Start only backend:**

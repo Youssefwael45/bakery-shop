@@ -1,197 +1,90 @@
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import DataTable from '../components/DataTable';
-import {
-  getOrders,
-  createOrder,
-  updateOrder,
-  deleteOrder,
-  getUsers,
-  getProducts
-} from '../services/api';
-import { Alert, Snackbar } from '@mui/material';
-import { useAuth } from '../contexts/Authcontext';
+﻿import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Link } from 'react-router-dom';
+import '../assets/style.css';
 
-const Registrations = () => {
-  const [error, setError] = useState(null);
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [users, setUsers] = useState([]);
-  const [products, setProducts] = useState([]);
-  const { isAdmin, isOrganizer, isAttendee } = useAuth();
-
-  const handleError = useCallback((err) => {
-    console.error('API Error:', err);
-    const errorMessage = err.response?.data?.Message ||
-                         err.response?.data?.error ||
-                         err.message ||
-                         'An error occurred';
-    setError(errorMessage);
-    setSnackbarOpen(true);
-    return Promise.reject(err);
-  }, []);
-
-  const canCreateRegistration = useMemo(() => isAdmin() || isOrganizer(), [isAdmin, isOrganizer]);
-  const canEditRegistration = useMemo(() => isAdmin() || isOrganizer(), [isAdmin, isOrganizer]);
-  const canDeleteRegistration = useMemo(() => isAdmin() || isOrganizer(), [isAdmin, isOrganizer]);
-
-  const canModifyRegistrationRow = useCallback(() => isAdmin() || isOrganizer(), [isAdmin, isOrganizer]);
+function Orders() {
+  const [orders, setOrders] = useState([]);
 
   useEffect(() => {
-    const fetchLookups = async () => {
-      try {
-        const [usersRes, productsRes] = await Promise.all([getUsers(), getProducts()]);
-        setUsers(usersRes.data || []);
-        setProducts(productsRes.data || []);
-      } catch (err) {
-        handleError(err);
-      }
-    };
-    fetchLookups();
-  }, [handleError]);
+    axios.get(`${process.env.REACT_APP_API_URL}/orders`)
+      .then(response => setOrders(response.data))
+      .catch(error => console.error('Error fetching orders:', error));
+  }, []);
 
-  // Custom fetchData function for DataTable
-  const fetchRegistrationsForTable = useCallback(async () => {
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this order?')) return;
     try {
-      const response = await getOrders();
-      let allOrders = response.data || [];
-      if (isAttendee()) {
-        allOrders = [];
-      }
-      return allOrders;
+      await axios.delete(`${process.env.REACT_APP_API_URL}/orders`, { params: { id } });
+      setOrders(orders.filter(o => o.id !== id));
     } catch (err) {
-      handleError(err);
-      return [];
-    }
-  }, [isAttendee, handleError]);
-
-  const columns = [
-    { field: 'id', headerName: 'ID', width: 70 },
-    {
-      field: 'users_id',
-      headerName: 'User ID',
-      width: 220,
-      type: 'singleSelect',
-      valueOptions: users.map((u) => ({
-        value: u.id,
-        label: `${u.id} - ${u.name}`
-      })),
-      valueFormatter: (value) => {
-        const raw = value && typeof value === 'object' ? value.value : value;
-        const selected = users.find((u) => Number(u.id) === Number(raw));
-        return selected ? `${selected.id} - ${selected.name}` : raw || '';
-      },
-      editable: isAdmin() || isOrganizer(),
-    },
-    {
-      field: 'products_id',
-      headerName: 'Product ID',
-      width: 220,
-      type: 'singleSelect',
-      valueOptions: products.map((p) => ({
-        value: p.id,
-        label: `${p.id} - ${p.name}`
-      })),
-      valueFormatter: (value) => {
-        const raw = value && typeof value === 'object' ? value.value : value;
-        const selected = products.find((p) => Number(p.id) === Number(raw));
-        return selected ? `${selected.id} - ${selected.name}` : raw || '';
-      },
-      editable: isAdmin() || isOrganizer(),
-    },
-    {
-      field: 'status',
-      headerName: 'Status',
-      width: 150,
-      editable: true
-    },
-    {
-      field: 'total_amount',
-      headerName: 'Total Amount',
-      width: 150,
-      editable: true
-    },
-    {
-      field: 'date',
-      headerName: 'Order Date',
-      width: 180,
-      editable: false
-    },
-  ];
-
-  const handleCreate = async (registration) => {
-    try {
-      const payload = {
-        users_id: Number(registration.users_id ?? registration.user_id),
-        products_id: Number(registration.products_id),
-        status: registration.status,
-        total_amount: Number(registration.total_amount),
-        date: registration.date
-      };
-      if (!payload.users_id || isNaN(payload.users_id)) {
-        throw new Error("User ID is required and must be a valid number.");
-      }
-      if (!payload.products_id || isNaN(payload.products_id)) {
-        throw new Error("Product ID is required and must be a valid number.");
-      }
-      const response = await createOrder(payload);
-      return response.data;
-    } catch (err) {
-      return handleError(err);
+      console.error('Delete failed:', err);
+      alert('Failed to delete the order.');
     }
   };
 
-  const handleUpdate = async (id, registration) => {
-    try {
-      const payload = {
-        users_id: Number(registration.users_id ?? registration.user_id),
-        products_id: Number(registration.products_id),
-        status: registration.status,
-        total_amount: Number(registration.total_amount),
-        date: registration.date
-      };
-      if (!payload.users_id || isNaN(payload.users_id)) {
-        throw new Error("User ID is required and must be a valid number.");
-      }
-      if (!payload.products_id || isNaN(payload.products_id)) {
-        throw new Error("Product ID is required and must be a valid number.");
-      }
-      const response = await updateOrder(id, payload);
-      return response.data;
-    } catch (err) {
-      return handleError(err);
+  const getStatusClass = (status) => {
+    switch (status?.toLowerCase()) {
+      case 'delivered': return 'badge badge-success';
+      case 'pending': return 'badge badge-warning';
+      case 'cancelled': return 'badge badge-danger';
+      default: return 'badge badge-info';
     }
   };
 
   return (
-    <div style={{ padding: '20px' }}>
-      <h1>Orders</h1>
-      <DataTable
-        columns={columns}
-        fetchData={fetchRegistrationsForTable}
-        createData={handleCreate}
-        updateData={handleUpdate}
-        deleteData={deleteOrder}
-        entityName="order"
-        canCreate={canCreateRegistration}
-        canEdit={canEditRegistration}
-        canDelete={canDeleteRegistration}
-        canModifyRow={canModifyRegistrationRow}
-      />
+    <div className="content-wrapper">
+      <div className="page-header">
+        <div>
+          <h1>Orders</h1>
+          <p>Manage customer orders</p>
+        </div>
+        <Link to="/orders/create" className="btn btn-primary">+ Add Order</Link>
+      </div>
 
-      <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={6000}
-        onClose={() => setSnackbarOpen(false)}
-      >
-        <Alert
-          severity="error"
-          onClose={() => setSnackbarOpen(false)}
-          sx={{ width: '100%' }}
-        >
-          {error}
-        </Alert>
-      </Snackbar>
+      <div className="table-container">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Total Amount</th>
+              <th>User ID</th>
+              <th>Product ID</th>
+              <th style={{ textAlign: 'center' }}>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.length > 0 ? orders.map(order => (
+              <tr key={order.id}>
+                <td>{order.id}</td>
+                <td>{order.orders_date ? new Date(order.orders_date).toLocaleDateString() : '-'}</td>
+                <td><span className={getStatusClass(order.orders_status)}>{order.orders_status}</span></td>
+                <td>${parseFloat(order.orders_total_amount || 0).toFixed(2)}</td>
+                <td>{order.orders_users_id}</td>
+                <td>{order.orders_products_id}</td>
+                <td className="actions-cell">
+                  <Link to={`/orders/edit/${order.id}`} className="btn-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                    </svg>
+                  </Link>
+                  <button className="btn-icon" onClick={() => handleDelete(order.id)}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#dc3545" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            )) : (
+              <tr><td colSpan="7" style={{ textAlign: 'center', padding: '20px' }}>No orders found</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
-};
+}
 
-export default Registrations;
+export default Orders;

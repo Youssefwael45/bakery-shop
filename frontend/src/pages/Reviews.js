@@ -1,159 +1,83 @@
-// Reviews.js
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import DataTable from '../components/DataTable';
-import {
-  getReviews,
-  createReview,
-  updateReview,
-  deleteReview,
-  getUsers
-} from '../services/api';
-import { Alert, Snackbar } from '@mui/material';
-import { useAuth } from '../contexts/Authcontext';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Link } from 'react-router-dom';
+import '../assets/style.css';
 
-const Reviews = () => {
-  const [error, setError] = useState(null);
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [users, setUsers] = useState([]);
-  const { user, isAdmin, isOrganizer, isAttendee } = useAuth();
-
-  // Permissions
-  const canCreateReview = useMemo(() => isAdmin() || isOrganizer() || isAttendee(), [isAdmin, isOrganizer, isAttendee]);
-  const canEditReview = useMemo(() => isAdmin() || isOrganizer(), [isAdmin, isOrganizer]);
-  const canDeleteReview = useMemo(() => isAdmin() || isOrganizer(), [isAdmin, isOrganizer]);
-
-  const handleError = useCallback((error) => {
-    console.error('API Error:', error);
-    const errorMessage = error.response?.data?.Message ||
-                       error.response?.data?.message ||
-                       error.message ||
-                       'An error occurred';
-    setError(errorMessage);
-    setSnackbarOpen(true);
-    return Promise.reject(error);
-  }, []);
+function Reviews() {
+  const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const usersRes = await getUsers();
-        setUsers(usersRes.data || []);
-      } catch (err) {
-        handleError(err);
-      }
-    };
-    fetchUsers();
-  }, [handleError]);
-
-  const columns = [
-    { field: 'id', headerName: 'ID', width: 70 },
-    {
-      field: 'user_id',
-      headerName: 'User ID',
-      width: 220,
-      type: 'singleSelect',
-      valueOptions: users.map((u) => ({
-        value: u.id,
-        label: `${u.id} - ${u.name}`
-      })),
-      valueFormatter: (value) => {
-        const raw = value && typeof value === 'object' ? value.value : value;
-        const selected = users.find((u) => Number(u.id) === Number(raw));
-        return selected ? `${selected.id} - ${selected.name}` : raw || '';
-      },
-      editable: isAdmin() || isOrganizer()
-    },
-    { field: 'rate', headerName: 'Rate', width: 100, editable: true },
-    { field: 'text', headerName: 'Review', width: 300, editable: true },
-  ];
-
-  const handleCreate = async (review) => {
-    try {
-      const payload = {
-        user_id: Number(review.user_id) || (user ? user.id : undefined),
-        rate: Number(review.rate),
-        text: review.text
-      };
-      const response = await createReview(payload);
-      return response.data;
-    } catch (error) {
-      return handleError(error);
-    }
-  };
-
-  const handleUpdate = async (id, review) => {
-    try {
-      const payload = {
-        user_id: Number(review.user_id),
-        rate: Number(review.rate),
-        text: review.text
-      };
-      const response = await updateReview(id, payload);
-      return response.data;
-    } catch (error) {
-      return handleError(error);
-    }
-  };
+    axios.get(`${process.env.REACT_APP_API_URL}/reviews`)
+      .then(response => setReviews(response.data))
+      .catch(error => console.error('Error fetching reviews:', error));
+  }, []);
 
   const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this review?')) return;
     try {
-      await deleteReview(id);
-      return true; // Return success status
-    } catch (error) {
-      handleError(error);
-      return false; // Return failure status
+      await axios.delete(`${process.env.REACT_APP_API_URL}/reviews`, { params: { id } });
+      setReviews(reviews.filter(r => r.id !== id));
+    } catch (err) {
+      console.error('Delete failed:', err);
+      alert('Failed to delete the review.');
     }
   };
 
-  const fetchReviewsForTable = useCallback(async () => {
-    try {
-      const response = await getReviews();
-      return response.data || [];
-    } catch (err) {
-      handleError(err);
-      return [];
-    }
-  }, [handleError]);
-
-  const canModifyRow = useCallback((row) => {
-    if (isAdmin()) return true;
-    if (isOrganizer() && user) {
-      return row.user_id === user.id;
-    }
-    return false;
-  }, [isAdmin, isOrganizer, user]);
+  const getRateClass = (rate) => {
+    if (rate >= 4) return 'badge badge-success';
+    if (rate >= 3) return 'badge badge-warning';
+    return 'badge badge-danger';
+  };
 
   return (
-    <div style={{ padding: '20px' }}>
-      <h1>Reviews</h1>
-      <DataTable
-        columns={columns}
-        fetchData={fetchReviewsForTable}
-        createData={handleCreate}
-        updateData={handleUpdate}
-        deleteData={handleDelete}
-        entityName="review"
-        canCreate={canCreateReview}
-        canEdit={canEditReview}
-        canDelete={canDeleteReview}
-        canModifyRow={canModifyRow}
-      />
+    <div className="content-wrapper">
+      <div className="page-header">
+        <div>
+          <h1>Reviews</h1>
+          <p>Manage customer reviews and ratings</p>
+        </div>
+        <Link to="/reviews/create" className="btn btn-primary">+ Add Review</Link>
+      </div>
 
-      <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={6000}
-        onClose={() => setSnackbarOpen(false)}
-      >
-        <Alert
-          severity="error"
-          onClose={() => setSnackbarOpen(false)}
-          sx={{ width: '100%' }}
-        >
-          {error}
-        </Alert>
-      </Snackbar>
+      <div className="table-container">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Rating</th>
+              <th>Review Text</th>
+              <th>User ID</th>
+              <th style={{ textAlign: 'center' }}>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {reviews.length > 0 ? reviews.map(review => (
+              <tr key={review.id}>
+                <td>{review.id}</td>
+                <td><span className={getRateClass(review.reviews_rate)}>{review.reviews_rate} / 5</span></td>
+                <td style={{ maxWidth: '300px' }}>{review.reviews_text}</td>
+                <td>{review.reviews_user_id}</td>
+                <td className="actions-cell">
+                  <Link to={`/reviews/edit/${review.id}`} className="btn-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                    </svg>
+                  </Link>
+                  <button className="btn-icon" onClick={() => handleDelete(review.id)}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#dc3545" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            )) : (
+              <tr><td colSpan="5" style={{ textAlign: 'center', padding: '20px' }}>No reviews found</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
-};
+}
 
 export default Reviews;

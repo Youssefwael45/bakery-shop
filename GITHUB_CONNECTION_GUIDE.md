@@ -338,7 +338,7 @@ cd backend && npm install && cd ..
 cd frontend && npm install && cd ..
 
 # 5. Start the project
-npm run run-all
+npm start
 ```
 
 ### After Cloning (Pull Latest Changes):

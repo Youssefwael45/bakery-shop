@@ -159,7 +159,7 @@ cd backend && npm install && cd ..
 cd frontend && npm install && cd ..
 
 # 7. Start the project
-npm run run-all
+npm start
 ```
 
 ---

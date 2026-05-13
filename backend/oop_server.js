@@ -6,6 +6,11 @@ const app = express(); // create app from express object
 const cors = require('cors'); // Add at the top with other requires
 require('dotenv').config();
 
+const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:3000')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 
 
 app.use(bodyParser.json()); // for parsing application/json
@@ -13,7 +18,14 @@ app.use(bodyParser.urlencoded({ extended: true })); // for parsing application/x
 
 
 app.use(cors({
-  origin: 'http://localhost:3000',
+  origin(origin, callback) {
+    // Allow browserless tools and explicitly configured frontend origins.
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+      return;
+    }
+    callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   credentials: true
 }));

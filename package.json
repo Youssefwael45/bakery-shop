@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "description": "Bakery Shop - Full Stack Application",
   "scripts": {
+    "start": "npm run all",
     "all": "concurrently \"cd backend && npm start\" \"cd frontend && npm start\"",
+    "run-all": "npm run all",
     "start-backend": "cd backend && npm start",
     "start-frontend": "cd frontend && npm start"
   },
