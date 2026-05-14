@@ -8,9 +8,12 @@ router.get('/', (req, res) => {
 
     if (orders_id === '%' || !orders_id) {
         const queryAll = `
-            SELECT o.*, p.name as product_name
+            SELECT o.*, 
+                GROUP_CONCAT(DISTINCT p.name SEPARATOR ', ') as product_name
             FROM orders o
-            LEFT JOIN products p ON o.products_id = p.id
+            LEFT JOIN order_products op ON o.id = op.order_id
+            LEFT JOIN products p ON op.product_id = p.id
+            GROUP BY o.id
         `;
         con.query(queryAll, (err, result) => {
             if (err) return res.status(500).send(err);
@@ -19,10 +22,13 @@ router.get('/', (req, res) => {
         });
     } else {
         const querySpecific = `
-            SELECT o.*, p.name as product_name
+            SELECT o.*, 
+                GROUP_CONCAT(DISTINCT p.name SEPARATOR ', ') as product_name
             FROM orders o
-            LEFT JOIN products p ON o.products_id = p.id
+            LEFT JOIN order_products op ON o.id = op.order_id
+            LEFT JOIN products p ON op.product_id = p.id
             WHERE o.id = ?
+            GROUP BY o.id
         `;
         con.query(querySpecific, [orders_id], (err, result) => {
             if (err) return res.status(500).send(err);
@@ -202,12 +208,15 @@ router.get('/search', (req, res) => {
     
     const searchTerm = `%${search}%`;
     const query = `
-        SELECT o.*, p.name as product_name
+        SELECT o.*, 
+            GROUP_CONCAT(DISTINCT p.name SEPARATOR ', ') as product_name
         FROM orders o
-        LEFT JOIN products p ON o.products_id = p.id
+        LEFT JOIN order_products op ON o.id = op.order_id
+        LEFT JOIN products p ON op.product_id = p.id
         WHERE o.status LIKE ? 
            OR o.total_amount LIKE ? 
            OR o.users_id LIKE ?
+        GROUP BY o.id
         ORDER BY o.id ASC
         LIMIT 50
     `;

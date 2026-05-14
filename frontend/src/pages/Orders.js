@@ -88,7 +88,7 @@ function Orders() {
                 <td><span className={getStatusClass(order.status)}>{order.status}</span></td>
                 <td>${parseFloat(order.total_amount || 0).toFixed(2)}</td>
                 <td>{order.users_id}</td>
-                <td>{order.product_names || '-'}</td>
+                <td>{order.product_name || '-'}</td>
                 <td className="actions-cell">
                   <Link to={`/orders/edit/${order.id}`} className="btn-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

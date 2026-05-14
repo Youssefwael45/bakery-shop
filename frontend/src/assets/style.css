@@ -169,7 +169,7 @@ a {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     padding: 20px;
     margin-bottom: 20px;
 }
@@ -229,7 +229,7 @@ a {
     background-color: white;
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     overflow: auto;
 }
 
@@ -273,11 +273,30 @@ a {
     font-weight: 600;
 }
 
-.badge-success { background-color: #22c55e; color: white; }
-.badge-warning { background-color: #eab308; color: white; }
-.badge-danger  { background-color: #ef4444; color: white; }
-.badge-info    { background-color: #17a2b8; color: white; }
-.badge-secondary { background-color: #6c757d; color: white; }
+.badge-success {
+    background-color: #22c55e;
+    color: white;
+}
+
+.badge-warning {
+    background-color: #eab308;
+    color: white;
+}
+
+.badge-danger {
+    background-color: #ef4444;
+    color: white;
+}
+
+.badge-info {
+    background-color: #17a2b8;
+    color: white;
+}
+
+.badge-secondary {
+    background-color: #6c757d;
+    color: white;
+}
 
 /* Actions column */
 .actions-cell {
@@ -298,7 +317,7 @@ a {
     border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 24px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
 .form-section-title {
@@ -414,6 +433,11 @@ a {
 }
 
 @media (max-width: 768px) {
-    .sidebar { display: none; }
-    .form-row { flex-direction: column; }
+    .sidebar {
+        display: none;
+    }
+
+    .form-row {
+        flex-direction: column;
+    }
 }
