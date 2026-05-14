@@ -6,10 +6,15 @@ const app = express(); // create app from express object
 const cors = require('cors'); // Add at the top with other requires
 require('dotenv').config();
 
-const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:3000')
+const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost:3001')
   .split(',')
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\r/g, ''))
   .filter(Boolean);
+
+// Always ensure the frontend origin is allowed
+if (!allowedOrigins.includes('http://localhost:3001')) {
+  allowedOrigins.push('http://localhost:3001');
+}
 
 
 
