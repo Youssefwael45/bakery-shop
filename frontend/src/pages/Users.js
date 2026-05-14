@@ -5,12 +5,26 @@ import '../assets/style.css';
 
 function Users() {
   const [users, setUsers] = useState([]);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
-    axios.get(`${process.env.REACT_APP_API_URL}/users`)
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = (searchTerm = '') => {
+    const url = searchTerm 
+      ? `${process.env.REACT_APP_API_URL}/users/search?search=${encodeURIComponent(searchTerm)}`
+      : `${process.env.REACT_APP_API_URL}/users`;
+    axios.get(url)
       .then(response => setUsers(response.data))
       .catch(error => console.error('Error fetching users:', error));
-  }, []);
+  };
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearch(value);
+    fetchUsers(value);
+  };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this user?')) return;
@@ -41,6 +55,17 @@ function Users() {
         <Link to="/users/create" className="btn btn-primary">+ Add User</Link>
       </div>
 
+      <div style={{ marginBottom: '16px' }}>
+        <input
+          type="text"
+          className="form-control"
+          placeholder="Search users by name, email, role, phone, or address..."
+          value={search}
+          onChange={handleSearchChange}
+          style={{ maxWidth: '400px' }}
+        />
+      </div>
+
       <div className="table-container">
         <table className="data-table">
           <thead>
@@ -58,11 +83,11 @@ function Users() {
             {users.length > 0 ? users.map(user => (
               <tr key={user.id}>
                 <td>{user.id}</td>
-                <td>{user.user_name}</td>
-                <td>{user.user_email}</td>
-                <td><span className={getRoleClass(user.user_role)}>{user.user_role}</span></td>
-                <td>{user.user_Phone_number}</td>
-                <td>{user.user_Address}</td>
+                <td>{user.name}</td>
+                <td>{user.email}</td>
+                <td><span className={getRoleClass(user.role)}>{user.role}</span></td>
+                <td>{user.Phone_number}</td>
+                <td>{user.Address}</td>
                 <td className="actions-cell">
                   <Link to={`/users/edit/${user.id}`} className="btn-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

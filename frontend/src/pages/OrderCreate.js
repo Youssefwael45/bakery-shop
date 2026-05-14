@@ -76,7 +76,7 @@ function OrderCreate() {
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary-form">Create Order</button>
+              <button type="submit" className="btn-save">Save</button>
               <Link to="/orders" className="btn-secondary-form">Cancel</Link>
             </div>
           </form>

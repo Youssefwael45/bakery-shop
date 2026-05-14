@@ -63,7 +63,7 @@ function ReviewCreate() {
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary-form">Submit Review</button>
+              <button type="submit" className="btn-save">Save</button>
               <Link to="/reviews" className="btn-secondary-form">Cancel</Link>
             </div>
           </form>

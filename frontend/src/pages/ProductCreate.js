@@ -65,7 +65,7 @@ function ProductCreate() {
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary-form">Create Product</button>
+              <button type="submit" className="btn-save">Save</button>
               <Link to="/products" className="btn-secondary-form">Cancel</Link>
             </div>
           </form>

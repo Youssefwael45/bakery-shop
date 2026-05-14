@@ -16,7 +16,13 @@ function ReviewEdit() {
     axios.get(`${process.env.REACT_APP_API_URL}/reviews`, { params: { id } })
       .then(response => {
         const data = Array.isArray(response.data) ? response.data[0] : response.data;
-        if (data) setFormData(data);
+        if (data) {
+          setFormData({
+            reviews_rate: data.rate || '',
+            reviews_text: data.text || '',
+            reviews_user_id: data.user_id || ''
+          });
+        }
       })
       .catch(err => console.error('Failed to fetch review:', err));
   }, [id]);
@@ -73,7 +79,7 @@ function ReviewEdit() {
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary-form">Update Review</button>
+              <button type="submit" className="btn-save">Save</button>
               <Link to="/reviews" className="btn-secondary-form">Cancel</Link>
             </div>
           </form>

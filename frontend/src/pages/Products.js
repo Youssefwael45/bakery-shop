@@ -1,16 +1,30 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import '../assets/style.css';
 
 function Products() {
   const [products, setProducts] = useState([]);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
-    axios.get(`${process.env.REACT_APP_API_URL}/products`)
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = (searchTerm = '') => {
+    const url = searchTerm 
+      ? `${process.env.REACT_APP_API_URL}/products/search?search=${encodeURIComponent(searchTerm)}`
+      : `${process.env.REACT_APP_API_URL}/products`;
+    axios.get(url)
       .then(response => setProducts(response.data))
       .catch(error => console.error('Error fetching products:', error));
-  }, []);
+  };
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearch(value);
+    fetchProducts(value);
+  };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this product?')) return;
@@ -19,7 +33,8 @@ function Products() {
       setProducts(products.filter(p => p.id !== id));
     } catch (err) {
       console.error('Delete failed:', err);
-      alert('Failed to delete the product.');
+      const message = err.response?.data?.Message || 'Failed to delete the product.';
+      alert(message);
     }
   };
 
@@ -31,6 +46,17 @@ function Products() {
           <p>Manage bakery products and items</p>
         </div>
         <Link to="/products/create" className="btn btn-primary">+ Add Product</Link>
+      </div>
+
+      <div style={{ marginBottom: '16px' }}>
+        <input
+          type="text"
+          className="form-control"
+          placeholder="Search products by name, category, or price..."
+          value={search}
+          onChange={handleSearchChange}
+          style={{ maxWidth: '400px' }}
+        />
       </div>
 
       <div className="table-container">
@@ -48,9 +74,9 @@ function Products() {
             {products.length > 0 ? products.map(product => (
               <tr key={product.id}>
                 <td>{product.id}</td>
-                <td>{product.products_name}</td>
-                <td>{product.products_category}</td>
-                <td>${parseFloat(product.products_price || 0).toFixed(2)}</td>
+                <td>{product.name}</td>
+                <td>{product.category}</td>
+                <td>${parseFloat(product.price || 0).toFixed(2)}</td>
                 <td className="actions-cell">
                   <Link to={`/products/edit/${product.id}`} className="btn-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

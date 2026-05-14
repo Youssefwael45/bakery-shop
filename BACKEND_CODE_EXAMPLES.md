@@ -19,7 +19,10 @@ backend/
 |   |-- orders/orders.services.js
 |   |-- reviews/reviews.services.js
 |   |-- payment/payments.services.js
-|   `-- delivery/delivery.services.js
+|   |-- delivery/delivery.services.js
+|   `-- search/
+|       |-- search.services.js
+|       `-- search.router.js
 |-- oop_server.js
 |-- .env
 |-- .env.example
@@ -85,7 +88,7 @@ Meaning:
 - `host`: where MySQL is running.
 - `user`: database username.
 - `password`: database password.
-- `database`: the schema to use, for example `bakery_shop`.
+- `database`: the schema to use, for example `bakery shop`.
 
 ---
 
@@ -375,7 +378,174 @@ Why this example matters:
 
 ---
 
-## 6. Login Example
+## 6. Prevent Deleting Related Records
+
+Before deleting a product, the backend checks if it exists in any order.
+
+```js
+router.delete('/', (req, res) => {
+  var product_id = req.query.id;
+
+  con.query(
+    'SELECT * FROM order_products WHERE product_id = ? LIMIT 1',
+    [product_id],
+    function (err, results) {
+      if (err) return res.status(500).json({ Status: 'Error', Message: err.message });
+
+      if (results.length > 0) {
+        return res.status(400).json({
+          Status: 'Error',
+          Message: 'Cannot delete product. It exists in one or more orders.'
+        });
+      }
+
+      con.query('DELETE FROM products WHERE id = ?', [product_id], function (err, result) {
+        if (err) return res.status(500).json({ Status: 'Error', Message: err.message });
+        res.json({ Status: 'OK', Message: `Record Id [${product_id}] deleted Successfully` });
+      });
+    }
+  );
+});
+```
+
+Study note:
+
+- First check the associative table `order_products`.
+- If related records exist, return `400` and block deletion.
+- Only delete if no related records exist.
+
+---
+
+## 7. Search Any Column (Inside Entities)
+
+Each entity now has its own `/search` endpoint that searches across multiple columns using `LIKE`.
+
+### Products search example
+
+```text
+GET /api/products/search?search=bread
+```
+
+Backend code:
+
+```js
+router.get('/search', (req, res) => {
+  const search = req.query.search;
+  const searchTerm = `%${search}%`;
+  const query = `
+    SELECT * FROM products 
+    WHERE name LIKE ? 
+       OR category LIKE ? 
+       OR price LIKE ?
+    ORDER BY id ASC
+    LIMIT 50
+  `;
+  con.query(query, [searchTerm, searchTerm, searchTerm], function (err, result) {
+    if (err) return res.status(500).json({ Status: 'Error', Message: err.message });
+    res.json(result);
+  });
+});
+```
+
+Study note:
+
+- `%${search}%` wraps the keyword so partial matches work.
+- `OR` connects multiple columns.
+- Every entity (users, orders, payments, reviews, delivery) uses the same pattern.
+
+---
+
+## 8. Many-to-Many: Orders ↔ Products
+
+The associative entity is `order_products`:
+
+```sql
+CREATE TABLE order_products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id INT NOT NULL,
+  product_id INT NOT NULL,
+  quantity INT NOT NULL DEFAULT 1,
+  FOREIGN KEY (order_id) REFERENCES orders(id),
+  FOREIGN KEY (product_id) REFERENCES products(id)
+);
+```
+
+### Get order with product names
+
+```js
+router.get('/', (req, res) => {
+  const query = `
+    SELECT o.*, 
+      GROUP_CONCAT(DISTINCT p.name SEPARATOR ', ') as product_names
+    FROM orders o
+    LEFT JOIN order_products op ON o.id = op.order_id
+    LEFT JOIN products p ON op.product_id = p.id
+    GROUP BY o.id
+  `;
+  con.query(query, (err, result) => {
+    if (err) return res.status(500).send(err);
+    res.json(result);
+  });
+});
+```
+
+### Add product to order
+
+```text
+POST /api/orders/:id/products
+```
+
+```js
+router.post('/:id/products', (req, res) => {
+  const orderId = req.params.id;
+  const { product_id, quantity } = req.body;
+
+  con.query(
+    'INSERT INTO order_products (order_id, product_id, quantity) VALUES (?, ?, ?)',
+    [orderId, product_id, quantity || 1],
+    (err, result) => {
+      if (err) return res.status(500).json({ Status: 'Error', Message: err.message });
+      res.json({
+        Status: 'OK',
+        Message: 'Product added to order successfully',
+        orderProductId: result.insertId
+      });
+    }
+  );
+});
+```
+
+---
+
+## 9. Get User ID From Payment
+
+When payment succeeds, the user ID can come from the authenticated request:
+
+```js
+router.post('/', (req, res) => {
+  // When payment succeeds, get user ID from authenticated request:
+  // const userId = req.user ? req.user.id : req.body.payments_user_id;
+
+  const userId = req.body.payments_user_id;
+
+  con.query(
+    'INSERT INTO payments (payment_date, payment_method, amount, user_id, orders_id) VALUES (?, ?, ?, ?, ?)',
+    [payment_date, payment_method, amount, userId, orders_id],
+    (err, result) => {
+      // ...
+    }
+  );
+});
+```
+
+Study note:
+
+- In production with JWT auth, use `req.user.id`.
+- For now the form sends `payments_user_id` in the body.
+
+---
+
+## 10. Login Example
 
 Current login route:
 
@@ -412,7 +582,7 @@ Study note:
 
 ---
 
-## 7. Backend Flow in Simple Words
+## 11. Backend Flow in Simple Words
 
 For almost every table in this project, the flow is:
 
@@ -425,7 +595,7 @@ For almost every table in this project, the flow is:
 
 ---
 
-## 8. How to Read Request Data
+## 12. How to Read Request Data
 
 There are three common places:
 
@@ -477,7 +647,7 @@ req.body.products_price
 
 ---
 
-## 9. Useful SQL Patterns in This Project
+## 13. Useful SQL Patterns in This Project
 
 Read all rows:
 
@@ -512,9 +682,26 @@ Delete row:
 DELETE FROM users WHERE id = ?;
 ```
 
+Search multiple columns:
+
+```sql
+SELECT * FROM products 
+WHERE name LIKE ? OR category LIKE ? OR price LIKE ?;
+```
+
+Join orders with products (M:M):
+
+```sql
+SELECT o.*, GROUP_CONCAT(p.name SEPARATOR ', ') as product_names
+FROM orders o
+LEFT JOIN order_products op ON o.id = op.order_id
+LEFT JOIN products p ON op.product_id = p.id
+GROUP BY o.id;
+```
+
 ---
 
-## 10. Best Way to Study This Backend
+## 14. Best Way to Study This Backend
 
 Start in this order:
 
@@ -524,14 +711,17 @@ Start in this order:
 4. Test `POST /api/users`
 5. Read `backend/api/products/products.services.js`
 6. Compare how `products` uses the same pattern
+7. Read `backend/api/orders/orders.services.js` to see M:M and search
 
-If you understand `users` and `products`, the rest of the backend will feel repetitive and easier.
+If you understand `users`, `products`, and `orders`, the rest of the backend will feel repetitive and easier.
 
 ---
 
-## 11. Short Summary
+## 15. Short Summary
 
 - Backend means routes plus SQL.
 - `users` is the easiest full example for CRUD.
-- `products` is the best second example for learning create/update flow.
+- `products` shows delete protection (check related records first).
+- `orders` shows many-to-many with `order_products`.
+- Every entity has `/search` using `LIKE` across multiple columns.
 - The same pattern is reused in most other backend files.

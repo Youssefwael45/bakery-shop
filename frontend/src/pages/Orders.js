@@ -1,16 +1,30 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import '../assets/style.css';
 
 function Orders() {
   const [orders, setOrders] = useState([]);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
-    axios.get(`${process.env.REACT_APP_API_URL}/orders`)
+    fetchOrders();
+  }, []);
+
+  const fetchOrders = (searchTerm = '') => {
+    const url = searchTerm 
+      ? `${process.env.REACT_APP_API_URL}/orders/search?search=${encodeURIComponent(searchTerm)}`
+      : `${process.env.REACT_APP_API_URL}/orders`;
+    axios.get(url)
       .then(response => setOrders(response.data))
       .catch(error => console.error('Error fetching orders:', error));
-  }, []);
+  };
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearch(value);
+    fetchOrders(value);
+  };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this order?')) return;
@@ -42,6 +56,17 @@ function Orders() {
         <Link to="/orders/create" className="btn btn-primary">+ Add Order</Link>
       </div>
 
+      <div style={{ marginBottom: '16px' }}>
+        <input
+          type="text"
+          className="form-control"
+          placeholder="Search orders by status, amount, or user ID..."
+          value={search}
+          onChange={handleSearchChange}
+          style={{ maxWidth: '400px' }}
+        />
+      </div>
+
       <div className="table-container">
         <table className="data-table">
           <thead>
@@ -51,7 +76,7 @@ function Orders() {
               <th>Status</th>
               <th>Total Amount</th>
               <th>User ID</th>
-              <th>Product ID</th>
+              <th>Products</th>
               <th style={{ textAlign: 'center' }}>Actions</th>
             </tr>
           </thead>
@@ -59,11 +84,11 @@ function Orders() {
             {orders.length > 0 ? orders.map(order => (
               <tr key={order.id}>
                 <td>{order.id}</td>
-                <td>{order.orders_date ? new Date(order.orders_date).toLocaleDateString() : '-'}</td>
-                <td><span className={getStatusClass(order.orders_status)}>{order.orders_status}</span></td>
-                <td>${parseFloat(order.orders_total_amount || 0).toFixed(2)}</td>
-                <td>{order.orders_users_id}</td>
-                <td>{order.orders_products_id}</td>
+                <td>{order.date ? new Date(order.date).toLocaleDateString() : '-'}</td>
+                <td><span className={getStatusClass(order.status)}>{order.status}</span></td>
+                <td>${parseFloat(order.total_amount || 0).toFixed(2)}</td>
+                <td>{order.users_id}</td>
+                <td>{order.product_names || '-'}</td>
                 <td className="actions-cell">
                   <Link to={`/orders/edit/${order.id}`} className="btn-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

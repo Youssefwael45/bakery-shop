@@ -20,8 +20,11 @@ function OrderEdit() {
         const data = Array.isArray(response.data) ? response.data[0] : response.data;
         if (data) {
           setFormData({
-            ...data,
-            orders_date: data.orders_date ? data.orders_date.split('T')[0] : '',
+            orders_date: data.date ? data.date.split('T')[0] : '',
+            orders_status: data.status || '',
+            orders_total_amount: data.total_amount || '',
+            orders_users_id: data.users_id || '',
+            orders_products_id: data.products_id || ''
           });
         }
       })
@@ -90,7 +93,7 @@ function OrderEdit() {
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary-form">Update Order</button>
+              <button type="submit" className="btn-save">Save</button>
               <Link to="/orders" className="btn-secondary-form">Cancel</Link>
             </div>
           </form>

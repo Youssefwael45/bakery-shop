@@ -5,12 +5,26 @@ import '../assets/style.css';
 
 function Reviews() {
   const [reviews, setReviews] = useState([]);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
-    axios.get(`${process.env.REACT_APP_API_URL}/reviews`)
+    fetchReviews();
+  }, []);
+
+  const fetchReviews = (searchTerm = '') => {
+    const url = searchTerm 
+      ? `${process.env.REACT_APP_API_URL}/reviews/search?search=${encodeURIComponent(searchTerm)}`
+      : `${process.env.REACT_APP_API_URL}/reviews`;
+    axios.get(url)
       .then(response => setReviews(response.data))
       .catch(error => console.error('Error fetching reviews:', error));
-  }, []);
+  };
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearch(value);
+    fetchReviews(value);
+  };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this review?')) return;
@@ -39,6 +53,17 @@ function Reviews() {
         <Link to="/reviews/create" className="btn btn-primary">+ Add Review</Link>
       </div>
 
+      <div style={{ marginBottom: '16px' }}>
+        <input
+          type="text"
+          className="form-control"
+          placeholder="Search reviews by rating, text, or user ID..."
+          value={search}
+          onChange={handleSearchChange}
+          style={{ maxWidth: '400px' }}
+        />
+      </div>
+
       <div className="table-container">
         <table className="data-table">
           <thead>
@@ -54,9 +79,9 @@ function Reviews() {
             {reviews.length > 0 ? reviews.map(review => (
               <tr key={review.id}>
                 <td>{review.id}</td>
-                <td><span className={getRateClass(review.reviews_rate)}>{review.reviews_rate} / 5</span></td>
-                <td style={{ maxWidth: '300px' }}>{review.reviews_text}</td>
-                <td>{review.reviews_user_id}</td>
+                <td><span className={getRateClass(review.rate)}>{review.rate} / 5</span></td>
+                <td style={{ maxWidth: '300px' }}>{review.text}</td>
+                <td>{review.user_id}</td>
                 <td className="actions-cell">
                   <Link to={`/reviews/edit/${review.id}`} className="btn-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

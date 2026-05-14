@@ -19,7 +19,16 @@ function UserEdit() {
     axios.get(`${process.env.REACT_APP_API_URL}/users`, { params: { id } })
       .then(response => {
         const data = Array.isArray(response.data) ? response.data[0] : response.data;
-        if (data) setFormData(data);
+        if (data) {
+          setFormData({
+            user_name: data.name || '',
+            user_email: data.email || '',
+            user_password: data.password || '',
+            user_role: data.role || '',
+            user_Phone_number: data.Phone_number || '',
+            user_Address: data.Address || ''
+          });
+        }
       })
       .catch(err => console.error('Failed to fetch user:', err));
   }, [id]);
@@ -90,7 +99,7 @@ function UserEdit() {
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary-form">Update User</button>
+              <button type="submit" className="btn-save">Save</button>
               <Link to="/users" className="btn-secondary-form">Cancel</Link>
             </div>
           </form>

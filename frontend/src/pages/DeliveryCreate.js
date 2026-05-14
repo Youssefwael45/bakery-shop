@@ -88,7 +88,7 @@ function DeliveryCreate() {
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary-form">Create Delivery</button>
+              <button type="submit" className="btn-save">Save</button>
               <Link to="/delivery" className="btn-secondary-form">Cancel</Link>
             </div>
           </form>

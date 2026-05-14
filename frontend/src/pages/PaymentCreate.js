@@ -74,7 +74,7 @@ function PaymentCreate() {
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary-form">Record Payment</button>
+              <button type="submit" className="btn-save">Save</button>
               <Link to="/payments" className="btn-secondary-form">Cancel</Link>
             </div>
           </form>

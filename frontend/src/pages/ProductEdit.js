@@ -16,7 +16,13 @@ function ProductEdit() {
     axios.get(`${process.env.REACT_APP_API_URL}/products`, { params: { id } })
       .then(response => {
         const data = Array.isArray(response.data) ? response.data[0] : response.data;
-        if (data) setFormData(data);
+        if (data) {
+          setFormData({
+            products_name: data.name || '',
+            products_category: data.category || '',
+            products_price: data.price || ''
+          });
+        }
       })
       .catch(err => console.error('Failed to fetch product:', err));
   }, [id]);
@@ -75,7 +81,7 @@ function ProductEdit() {
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary-form">Update Product</button>
+              <button type="submit" className="btn-save">Save</button>
               <Link to="/products" className="btn-secondary-form">Cancel</Link>
             </div>
           </form>

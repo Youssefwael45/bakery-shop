@@ -397,6 +397,22 @@ a {
     background-color: #f9fafb;
 }
 
+.btn-save {
+    background-color: #10b981;
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-save:hover {
+    background-color: #059669;
+}
+
 @media (max-width: 768px) {
     .sidebar { display: none; }
     .form-row { flex-direction: column; }

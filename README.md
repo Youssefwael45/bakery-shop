@@ -7,12 +7,15 @@ A complete learning project demonstrating how to build a modern full-stack appli
 This project teaches:
 - ✅ Building RESTful APIs with Express.js
 - ✅ Database integration with MySQL
+- ✅ Many-to-Many (M:M) relationships with associative entities
+- ✅ Preventing deletion of related records
+- ✅ Search across any column using `LIKE`
 - ✅ JWT authentication and authorization
 - ✅ Connecting React to APIs with Axios
 - ✅ State management with React Context
 - ✅ Component-based architecture
 - ✅ Form handling and validation
-- ✅ Data tables and UI with Material-UI
+- ✅ Data tables and UI with custom CSS
 - ✅ CORS and API security
 - ✅ Environment variables and configuration
 
@@ -25,12 +28,15 @@ bakery_shop/
 ├── backend/                    # Node.js Express API Server
 │   ├── api/
 │   │   ├── delivery/          # Delivery API routes
-│   │   ├── orders/            # Orders API routes
+│   │   ├── orders/            # Orders API routes (with M:M support)
 │   │   ├── payment/           # Payment API routes
-│   │   ├── products/          # Products API routes
+│   │   ├── products/          # Products API routes (with delete protection)
 │   │   ├── reviews/           # Reviews API routes
+│   │   ├── search/            # Generic search service
 │   │   └── users/             # Users API routes
 │   ├── oop_server.js          # Main server file
+│   ├── .env                   # Database credentials
+│   ├── .env.example           # Env template
 │   ├── package.json
 │   └── node_modules/
 │
@@ -45,7 +51,11 @@ bakery_shop/
 │   │   ├── pages/             # Page components
 │   │   │   ├── Home.js
 │   │   │   ├── Products.js
+│   │   │   ├── ProductCreate.js
+│   │   │   ├── ProductEdit.js
 │   │   │   ├── Orders.js
+│   │   │   ├── OrderCreate.js
+│   │   │   ├── OrderEdit.js
 │   │   │   ├── Delivery.js
 │   │   │   ├── Payments.js
 │   │   │   ├── Reviews.js
@@ -55,43 +65,18 @@ bakery_shop/
 │   │   │   └── api.js         # Axios instance & API calls
 │   │   ├── contexts/          # React Context for state
 │   │   │   └── Authcontext.js
+│   │   ├── assets/
+│   │   │   └── style.css      # Main styles (includes .btn-save)
 │   │   ├── App.js
 │   │   ├── index.js
 │   │   └── theme.js
 │   ├── package.json
 │   └── node_modules/
 │
-├── bakery_shop.sql            # Database schema
+├── bakery_shop (5).sql         # Database schema
 ├── package.json               # Root scripts
 └── README.md                  # This file
 ```
-
----
-
-## 🧪 API Testing with Postman
-
-**Before creating the React frontend**, all API endpoints were thoroughly tested using **Postman** to ensure they work correctly.
-
-### Testing Process
-1. ✅ Backend API built with Express.js
-2. ✅ All endpoints tested with Postman
-3. ✅ Verified responses and error handling
-4. ✅ Tested authentication (JWT tokens)
-5. ✅ Tested database operations (CRUD)
-6. ✅ Once API confirmed working → Built React frontend
-
-### Why Test API First?
-- **Decoupling** - Backend and frontend develop independently
-- **Confidence** - Know the API works before frontend uses it
-- **Bug Detection** - Find issues in API before frontend consumes it
-- **Documentation** - Postman exports serve as API documentation
-- **Team Collaboration** - Backend team can provide working API to frontend team
-
-### Postman Collection
-You can import the API endpoints into Postman:
-- Base URL: `http://localhost:5000`
-- All endpoints follow REST conventions
-- JWT Authentication required for protected routes
 
 ---
 
@@ -100,35 +85,43 @@ You can import the API endpoints into Postman:
 ### Prerequisites
 - Node.js (v14 or higher)
 - npm or yarn
-- MySQL database
+- MySQL database (MariaDB 10.4+ works)
 
 ### Installation
-
-On your current machine or a new machine:
 
 ```bash
 npm install
 cd backend && npm install
 cd ..\frontend && npm install
 cd ..
-copy backend\.env.example backend\.env
-copy frontend\.env.example frontend\.env.development
 ```
 
-Then update `backend/.env` with your local MySQL credentials and import `bakery_shop.sql`.
-`frontend/.env.development` should keep `REACT_APP_API_URL=http://localhost:5000/api` for local development.
+Create `backend/.env` from the example and update with your MySQL credentials:
 
-Start both apps with either command:
+```env
+PORT=5000
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=bakery shop
+CORS_ORIGINS=http://localhost:3000
+```
+
+Import the database:
+```bash
+mysql -u root -p "bakery shop" < "bakery_shop (5).sql"
+```
+
+Start both apps:
 
 ```bash
 npm start
 ```
 
+Or use PowerShell:
 ```powershell
 .\runAll.ps1
 ```
-
-This starts **both backend and frontend** simultaneously.
 
 - **Backend**: http://localhost:5000
 - **Frontend**: http://localhost:3000
@@ -144,25 +137,33 @@ Frontend (React)
       ↓
    Axios (HTTP)
       ↓
-Express API (http://localhost:5000)
-      ↓
-Services Layer (Handles business logic)
+Express API (http://localhost:5000/api)
       ↓
 MySQL Database
 ```
 
-**API Endpoints Example:**
+**API Endpoints:**
 ```
-GET    /api/products           → Get all products
-GET    /api/products/:id       → Get product by ID
-POST   /api/products           → Create new product
-PUT    /api/products/:id       → Update product
-DELETE /api/products/:id       → Delete product
+GET    /api/products              → Get all products
+GET    /api/products/search       → Search products by name, category, price
+POST   /api/products              → Create new product
+PUT    /api/products/:id          → Update product
+DELETE /api/products?id=:id       → Delete product (blocked if in orders)
 
-GET    /api/orders             → Get user orders
-POST   /api/orders             → Create new order
-GET    /api/users              → Get all users
-POST   /api/auth/login         → User login (JWT)
+GET    /api/orders                → Get all orders (with product names via M:M)
+GET    /api/orders/:id/products   → Get products for an order
+POST   /api/orders/:id/products   → Add product to order
+DELETE /api/orders/:id/products   → Remove product from order
+POST   /api/orders                → Create new order
+PUT    /api/orders/:id            → Update order
+
+GET    /api/users                 → Get all users
+GET    /api/users/search          → Search users by name, email, role, phone, address
+POST   /api/users                 → Create new user
+
+GET    /api/payments              → Get all payments
+GET    /api/payments/search       → Search payments by method, amount, user_id
+POST   /api/payments              → Create payment (user_id from req.user.id)
 ```
 
 ### Frontend Architecture
@@ -173,12 +174,12 @@ App.js (Main Component)
 ├── PrivateRoute (Protected routes)
 └── Pages
     ├── Home
-    ├── Products
-    ├── Orders
-    ├── Users
-    ├── Delivery
-    ├── Payments
-    └── Reviews
+    ├── Products  (with search)
+    ├── Orders    (with search + product names)
+    ├── Users     (with search)
+    ├── Delivery  (with search)
+    ├── Payments  (with search)
+    └── Reviews   (with search)
 
 AuthContext (Global State)
 ├── User authentication
@@ -187,8 +188,8 @@ AuthContext (Global State)
 
 Services (api.js)
 ├── Axios instance with interceptors
-├── API endpoints
-└── Request/response handling
+├── API endpoints (CRUD + search)
+└── Order-product M:M helpers
 ```
 
 ---
@@ -200,7 +201,8 @@ Services (api.js)
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://localhost:5000',
+  baseURL: process.env.REACT_APP_API_URL,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -218,31 +220,31 @@ api.interceptors.request.use((config) => {
 export default api;
 ```
 
-### 2. **Make API Calls in Components**
+### 2. **Search Example**
 ```javascript
 import api from '../services/api';
 
 function Products() {
   const [products, setProducts] = useState([]);
+  const [search, setSearch] = useState('');
 
-  useEffect(() => {
-    // Fetch products from API
-    api.get('/api/products')
-      .then(res => setProducts(res.data))
-      .catch(err => console.error(err));
-  }, []);
+  const fetchProducts = (searchTerm = '') => {
+    const url = searchTerm 
+      ? `/products/search?search=${encodeURIComponent(searchTerm)}`
+      : '/products';
+    api.get(url).then(res => setProducts(res.data));
+  };
 
   return (
-    // Display products
+    <input 
+      type="text" 
+      placeholder="Search..."
+      value={search}
+      onChange={(e) => { setSearch(e.target.value); fetchProducts(e.target.value); }}
+    />
   );
 }
 ```
-
-### 3. **Authentication Flow**
-- User logs in → Backend validates → Returns JWT token
-- Token stored in localStorage
-- Token sent with every request (Authorization header)
-- Protected routes check token validity
 
 ---
 
@@ -260,7 +262,6 @@ function Products() {
 - **React** - UI library
 - **React Router DOM** - Client-side routing
 - **Axios** - HTTP requests
-- **Material-UI** - Component library
 - **Context API** - State management
 - **React Scripts** - Build tools
 
@@ -273,16 +274,6 @@ function Products() {
 **Start both servers:**
 ```bash
 npm start
-```
-
-**Start only backend:**
-```bash
-npm run start-backend
-```
-
-**Start only frontend:**
-```bash
-npm run start-frontend
 ```
 
 ### From Backend Directory
@@ -308,24 +299,26 @@ npm run build          # Build for production
 ✅ **Authorization Headers** - Token validation on API
 ✅ **Protected Routes** - Frontend route protection
 ✅ **Environment Variables** - Secret management
+✅ **Prevent Related Deletion** - Cannot delete products that exist in orders
 
 ---
 
 ## 📝 Database
 
-The project uses **MySQL** with the schema defined in `bakery_shop.sql`.
+The project uses **MySQL** with the schema defined in `bakery_shop (5).sql`.
 
 To setup database:
 ```bash
-mysql -u root -p < bakery_shop.sql
+mysql -u root -p < "bakery_shop (5).sql"
 ```
 
 **Key Tables:**
 - `users` - User accounts and authentication
 - `products` - Bakery products
 - `orders` - Customer orders
+- `order_products` - **Associative entity** for M:M between orders and products
 - `delivery` - Delivery information
-- `payments` - Payment records
+- `payments` - Payment records (includes `user_id`)
 - `reviews` - Product reviews
 
 ---
@@ -341,6 +334,9 @@ mysql -u root -p < bakery_shop.sql
 7. **Environment Config** - Using .env files for sensitive data
 8. **Component Reusability** - DataTable, FormModal components
 9. **Data Validation** - Frontend and backend validation
+10. **Many-to-Many Relationships** - Using associative entities (`order_products`)
+11. **Search Any Column** - Using `LIKE` with `OR` across multiple columns
+12. **Prevent Deleting Related Records** - Check foreign key relationships before delete
 
 ---
 
@@ -361,13 +357,14 @@ npm start
 ```
 
 ### Port already in use
-- Backend (5000): Change port in `backend/oop_server.js`
+- Backend (5000): Change port in `backend/.env`
 - Frontend (3000): React will prompt to use another port
 
 ### Database connection error
 - Check MySQL is running
-- Verify credentials in `.env` file
-- Ensure `bakery_shop.sql` is imported
+- Verify credentials in `backend/.env` file
+- Ensure `bakery_shop (5).sql` is imported
+- Confirm `order_products` table exists
 
 ---
 
@@ -390,6 +387,9 @@ This project demonstrates professional practices for building full-stack applica
 - ✅ Environment configuration
 - ✅ Authentication & authorization
 - ✅ Easy startup with npm scripts
+- ✅ Many-to-Many database design
+- ✅ Search inside entities
+- ✅ Related record protection
 
 Perfect for learning and production-ready patterns!
 

@@ -1,222 +1,180 @@
 # Search API Guide - Bakery Shop Project
 
 ## 📌 Overview
-This is a **clean, reusable search system** for your bakery shop project. It's designed to be:
-- ✅ **Easy to understand** - Simple functions with clear examples
-- ✅ **Secure** - Uses parameterized queries (prevents SQL injection)
-- ✅ **Flexible** - Works for any table and column
-- ✅ **Organized** - Follows your project structure
+
+This project supports **two ways to search**:
+
+1. **Inside Entities** (recommended) — Each table has its own `/search` endpoint.
+2. **Generic Search** (optional) — Reusable functions in `backend/api/search/` for custom queries.
 
 ---
 
-## 🚀 How to Use
+## 🚀 How to Use: Search Inside Entities
 
-### Step 1: Register the Search Router in Your Main Server
-Open `backend/oop_server.js` and add this line (with other API routes):
+Every entity now has a built-in `/search` endpoint that searches across multiple columns using `LIKE`.
 
-```javascript
-// Add this with your other API route imports
-const searchRouter = require('./api/search/search.router');
+### Products
 
-// Add this with your other app.use() statements (usually around line 30-40)
-app.use('/api/search', searchRouter);
+```text
+GET /api/products/search?search=bread
 ```
 
-**Example placement in oop_server.js:**
-```javascript
-// ... existing code ...
+Searches: `name`, `category`, `price`
 
-// API Routes
-app.use('/api/products', require('./api/products/products.services'));
-app.use('/api/users', require('./api/users/users.services'));
-app.use('/api/search', searchRouter);  // ← Add this line
+### Orders
 
-// ... rest of code ...
+```text
+GET /api/orders/search?search=preparing
 ```
+
+Searches: `status`, `total_amount`, `users_id`
+
+### Users
+
+```text
+GET /api/users/search?search=john
+```
+
+Searches: `name`, `email`, `role`, `Phone_number`, `Address`
+
+### Payments
+
+```text
+GET /api/payments/search?search=cash
+```
+
+Searches: `payment_method`, `amount`, `user_id`, `payment_date`
+
+### Reviews
+
+```text
+GET /api/reviews/search?search=excellent
+```
+
+Searches: `rate`, `text`, `user_id`
+
+### Delivery
+
+```text
+GET /api/delivery/search?search=tagamo3
+```
+
+Searches: `address`, `status`, `tracking_number`
 
 ---
 
-## 📚 Three Search Options
+## 📚 Backend Code Pattern
 
-### Option 1: Simple Search (Recommended for beginners)
-**Search in ONE column of a table**
+Each entity uses the same search pattern:
 
+```js
+router.get('/search', (req, res) => {
+  const search = req.query.search;
+  if (!search) {
+    return res.status(400).json({ Status: 'Error', Message: 'Missing search parameter' });
+  }
+
+  const searchTerm = `%${search}%`;
+  const query = `
+    SELECT * FROM products 
+    WHERE name LIKE ? 
+       OR category LIKE ? 
+       OR price LIKE ?
+    ORDER BY id ASC
+    LIMIT 50
+  `;
+
+  con.query(query, [searchTerm, searchTerm, searchTerm], function (err, result) {
+    if (err) return res.status(500).json({ Status: 'Error', Message: err.message });
+    res.json(result);
+  });
+});
 ```
-GET /api/search/simple?table=products&column=products_name&keyword=bread
-```
 
-**Parameters:**
-- `table` - Table name (e.g., 'products', 'users', 'orders')
-- `column` - Column to search in (e.g., 'products_name')
-- `keyword` - What to search for (e.g., 'bread')
+Study notes:
 
-**Response Example:**
-```json
-{
-  "Status": "Success",
-  "Message": "Found 3 item(s)",
-  "count": 3,
-  "results": [
-    {
-      "id": 1,
-      "products_name": "White Bread",
-      "products_price": 5.99
-    },
-    {
-      "id": 2,
-      "products_name": "Brown Bread",
-      "products_price": 6.99
-    }
-  ]
-}
-```
+- `%${search}%` wraps the keyword so partial matches work.
+- `OR` connects multiple columns.
+- `LIMIT 50` prevents slow queries.
+- Search is inside each entity file (e.g., `products.services.js`).
 
 ---
 
-### Option 2: General Search (Best for user search)
-**Search across MULTIPLE columns at once**
+## 📚 React Search Input
 
-```
-GET /api/search/general?table=products&columns=products_name,products_category&keyword=bread
-```
+In the frontend, search is a simple input that calls the search endpoint:
 
-**Parameters:**
-- `table` - Table name
-- `columns` - Multiple columns (comma-separated, no spaces)
-- `keyword` - What to search for
+```jsx
+const [search, setSearch] = useState('');
 
-**Real Examples:**
-```
-# Search products by name OR category
-GET /api/search/general?table=products&columns=products_name,products_category&keyword=sweet
+const fetchProducts = (searchTerm = '') => {
+  const url = searchTerm 
+    ? `${process.env.REACT_APP_API_URL}/products/search?search=${encodeURIComponent(searchTerm)}`
+    : `${process.env.REACT_APP_API_URL}/products`;
+  axios.get(url).then(res => setProducts(res.data));
+};
 
-# Search users by name OR email
-GET /api/search/general?table=users&columns=user_name,user_email&keyword=john
-
-# Search orders by status OR customer name
-GET /api/search/general?table=orders&columns=order_status,customer_name&keyword=completed
-```
-
----
-
-### Option 3: Advanced Search (For sorting and filtering)
-**Search + sort + limit results**
-
-```
-GET /api/search/advanced?table=products&column=products_name&keyword=bread&orderBy=products_price&order=DESC&limit=10
-```
-
-**Parameters:**
-- `table` - Table name
-- `column` - Column to search in
-- `keyword` - What to search for
-- `orderBy` - (Optional) Column to sort by (default: 'id')
-- `order` - (Optional) 'ASC' or 'DESC' (default: 'ASC')
-- `limit` - (Optional) Max results to return (default: 50)
-
-**Real Examples:**
-```
-# Find bread products, sorted by price (highest first), limit 10
-GET /api/search/advanced?table=products&column=products_name&keyword=bread&orderBy=products_price&order=DESC&limit=10
-
-# Find users named 'john', sorted by ID, limit 5
-GET /api/search/advanced?table=users&column=user_name&keyword=john&orderBy=id&order=ASC&limit=5
-
-# Find orders, sort by date (newest first)
-GET /api/search/advanced?table=orders&column=order_status&keyword=pending&orderBy=order_date&order=DESC
-```
-
----
-
-## 🎯 Quick Examples
-
-### Search Products
-```javascript
-// Simple: Find all products with 'bread' in the name
-fetch('/api/search/simple?table=products&column=products_name&keyword=bread')
-
-// General: Find products that are either named 'donut' OR have 'sweet' category
-fetch('/api/search/general?table=products&columns=products_name,products_category&keyword=sweet')
-
-// Advanced: Find 'cake' products, sorted by price (cheapest first)
-fetch('/api/search/advanced?table=products&column=products_name&keyword=cake&orderBy=products_price&order=ASC&limit=20')
-```
-
-### Search Users
-```javascript
-// Find user by name
-fetch('/api/search/simple?table=users&column=user_name&keyword=john')
-
-// Find user by name OR email
-fetch('/api/search/general?table=users&columns=user_name,user_email&keyword=john')
-```
-
-### Search Orders
-```javascript
-// Find pending orders
-fetch('/api/search/simple?table=orders&column=order_status&keyword=pending')
-
-// Find orders sorted by newest first
-fetch('/api/search/advanced?table=orders&column=order_status&keyword=completed&orderBy=order_date&order=DESC')
+return (
+  <input
+    type="text"
+    placeholder="Search..."
+    value={search}
+    onChange={(e) => {
+      setSearch(e.target.value);
+      fetchProducts(e.target.value);
+    }}
+  />
+);
 ```
 
 ---
 
-## ✅ Why This is Better Than the Original Code
+## 🔧 Generic Search (Optional)
+
+If you need custom cross-table search, you can still use the generic search module in `backend/api/search/`.
+
+### Simple Search
+
+```text
+GET /api/search/simple?table=products&column=name&keyword=bread
+```
+
+### General Search (multiple columns)
+
+```text
+GET /api/search/general?table=products&columns=name,category&keyword=bread
+```
+
+### Advanced Search (with sorting)
+
+```text
+GET /api/search/advanced?table=products&column=name&keyword=bread&orderBy=price&order=DESC&limit=10
+```
+
+---
+
+## ✅ Why Search Inside Entities is Better
 
 | Feature | Old Code | New Code |
 |---------|----------|----------|
 | **SQL Injection Risk** | ❌ Yes (string concatenation) | ✅ No (parameterized queries) |
 | **Error Handling** | ❌ Poor | ✅ Proper status codes |
-| **Reusability** | ❌ Hard-coded | ✅ Generic functions |
-| **Readability** | ❌ Confusing | ✅ Clear comments & examples |
-| **Flexibility** | ❌ Limited | ✅ Works for any table |
-| **Multiple Columns** | ❌ Not possible | ✅ Easy with general search |
-
----
-
-## 🔧 Customization
-
-### Add More Search Options
-You can easily add more functions in `search.services.js`. For example:
-
-```javascript
-// Add range search (e.g., price between 5-10)
-function searchByRange(table, column, min, max, callback) {
-  const query = `SELECT * FROM ${table} WHERE ${column} BETWEEN ? AND ?`;
-  con.query(query, [min, max], callback);
-}
-
-module.exports = {
-  searchByKeyword,
-  searchMultipleColumns,
-  advancedSearch,
-  searchByRange  // ← Add to exports
-};
-```
+| **Location** | ❌ Separate router | ✅ Inside each entity |
+| **Readability** | ❌ Confusing | ✅ Clear and consistent |
+| **Multiple Columns** | ❌ Exact match only | ✅ `LIKE` across columns |
 
 ---
 
 ## 🐛 Troubleshooting
 
-**Q: "Cannot find module './search.router.js'"**
-- Make sure both files are in: `backend/api/search/`
-
 **Q: Search returns no results**
 - Check your table name is correct (case-sensitive)
-- Check column name exists
+- Check column names exist
 - Try a different keyword
 
-**Q: "Error: Missing required parameters"**
-- Make sure all required parameters are in the URL
-- Don't forget the `?` before first parameter and `&` between parameters
-
----
-
-## 📝 Notes
-- **LIMIT 50**: By default, searches return max 50 results (prevents slow queries)
-- **LIKE query**: Searches are "flexible" - 'bread' finds 'White Bread', 'Bread Maker', etc.
-- **Case-insensitive**: Search is case-insensitive (optional_bread = Bread = BREAD)
+**Q: "Error: Missing search parameter"**
+- Make sure the `search` query parameter is in the URL
+- Example: `/api/products/search?search=bread`
 
 ---
 

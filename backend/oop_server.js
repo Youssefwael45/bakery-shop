@@ -37,7 +37,6 @@ const paymentsRouter = require('./api/payment/payments.services');
 const ordersRouter = require('./api/orders/orders.services');
 const deliveryRouter = require('./api/delivery/delivery.services');
 
-
 app.use('/api/users',usersRouter);
 app.use('/api/products',productsRouter);
 app.use('/api/reviews',reviewsRouter);

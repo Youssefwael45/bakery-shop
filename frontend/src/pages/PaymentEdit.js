@@ -20,8 +20,11 @@ function PaymentEdit() {
         const data = Array.isArray(response.data) ? response.data[0] : response.data;
         if (data) {
           setFormData({
-            ...data,
-            payments_payment_date: data.payments_payment_date ? data.payments_payment_date.split('T')[0] : '',
+            payments_payment_date: data.payment_date ? data.payment_date.split('T')[0] : '',
+            payments_payment_method: data.payment_method || '',
+            payments_amount: data.amount || '',
+            payments_user_id: data.user_id || '',
+            payments_orders_id: data.orders_id || ''
           });
         }
       })
@@ -89,7 +92,7 @@ function PaymentEdit() {
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary-form">Update Payment</button>
+              <button type="submit" className="btn-save">Save</button>
               <Link to="/payments" className="btn-secondary-form">Cancel</Link>
             </div>
           </form>

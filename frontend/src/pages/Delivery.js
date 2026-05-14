@@ -5,12 +5,26 @@ import '../assets/style.css';
 
 function Delivery() {
   const [deliveries, setDeliveries] = useState([]);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
-    axios.get(`${process.env.REACT_APP_API_URL}/delivery`)
+    fetchDeliveries();
+  }, []);
+
+  const fetchDeliveries = (searchTerm = '') => {
+    const url = searchTerm 
+      ? `${process.env.REACT_APP_API_URL}/delivery/search?search=${encodeURIComponent(searchTerm)}`
+      : `${process.env.REACT_APP_API_URL}/delivery`;
+    axios.get(url)
       .then(response => setDeliveries(response.data))
       .catch(error => console.error('Error fetching deliveries:', error));
-  }, []);
+  };
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearch(value);
+    fetchDeliveries(value);
+  };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this delivery?')) return;
@@ -42,6 +56,17 @@ function Delivery() {
         <Link to="/delivery/create" className="btn btn-primary">+ Add Delivery</Link>
       </div>
 
+      <div style={{ marginBottom: '16px' }}>
+        <input
+          type="text"
+          className="form-control"
+          placeholder="Search deliveries by address, status, or tracking number..."
+          value={search}
+          onChange={handleSearchChange}
+          style={{ maxWidth: '400px' }}
+        />
+      </div>
+
       <div className="table-container">
         <table className="data-table">
           <thead>
@@ -60,12 +85,12 @@ function Delivery() {
             {deliveries.length > 0 ? deliveries.map(delivery => (
               <tr key={delivery.id}>
                 <td>{delivery.id}</td>
-                <td>{delivery.delivery_address}</td>
-                <td><span className={getStatusClass(delivery.delivery_status)}>{delivery.delivery_status}</span></td>
-                <td>{delivery.delivery_tracking_number}</td>
-                <td>{delivery.delivery_estimated_date ? new Date(delivery.delivery_estimated_date).toLocaleDateString() : '-'}</td>
-                <td>{delivery.delivery_actual_date ? new Date(delivery.delivery_actual_date).toLocaleDateString() : '-'}</td>
-                <td>{delivery.delivery_orders_id}</td>
+                <td>{delivery.address}</td>
+                <td><span className={getStatusClass(delivery.status)}>{delivery.status}</span></td>
+                <td>{delivery.tracking_number}</td>
+                <td>{delivery.estimated_date ? new Date(delivery.estimated_date).toLocaleDateString() : '-'}</td>
+                <td>{delivery.actual_date ? new Date(delivery.actual_date).toLocaleDateString() : '-'}</td>
+                <td>{delivery.orders_id}</td>
                 <td className="actions-cell">
                   <Link to={`/delivery/edit/${delivery.id}`} className="btn-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

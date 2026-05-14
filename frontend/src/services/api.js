@@ -128,3 +128,16 @@ export const updateDelivery = (id, delivery) => api.put(`/delivery/${id}`, {
   delivery_orders_id: delivery.orders_id
 });
 export const deleteDelivery = (id) => api.delete('/delivery', { params: { id } });
+
+// Search APIs (search inside entities)
+export const searchProducts = (search) => api.get('/products/search', { params: { search } });
+export const searchOrders = (search) => api.get('/orders/search', { params: { search } });
+export const searchUsers = (search) => api.get('/users/search', { params: { search } });
+export const searchPayments = (search) => api.get('/payments/search', { params: { search } });
+export const searchReviews = (search) => api.get('/reviews/search', { params: { search } });
+export const searchDelivery = (search) => api.get('/delivery/search', { params: { search } });
+
+// Order Products (m:m)
+export const getOrderProducts = (orderId) => api.get(`/orders/${orderId}/products`);
+export const addProductToOrder = (orderId, productId, quantity) => api.post(`/orders/${orderId}/products`, { product_id: productId, quantity });
+export const removeProductFromOrder = (orderId, productId) => api.delete(`/orders/${orderId}/products`, { params: { product_id: productId } });

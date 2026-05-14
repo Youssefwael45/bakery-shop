@@ -27,6 +27,12 @@ frontend/
 |   |   |-- Products.js
 |   |   |-- ProductCreate.js
 |   |   |-- ProductEdit.js
+|   |   |-- Orders.js
+|   |   |-- OrderCreate.js
+|   |   |-- OrderEdit.js
+|   |   |-- Payments.js
+|   |   |-- Reviews.js
+|   |   |-- Delivery.js
 |   |   `-- login.js
 |   |-- services/
 |   |   `-- api.js
@@ -106,6 +112,11 @@ Simple idea:
     <Route path="/users/create" element={<UserCreate />} />
     <Route path="/users/edit/:id" element={<UserEdit />} />
     <Route path="/products" element={<Products />} />
+    <Route path="/products/create" element={<ProductCreate />} />
+    <Route path="/products/edit/:id" element={<ProductEdit />} />
+    <Route path="/orders" element={<Orders />} />
+    <Route path="/orders/create" element={<OrderCreate />} />
+    <Route path="/orders/edit/:id" element={<OrderEdit />} />
   </Route>
 </Routes>
 ```
@@ -145,11 +156,19 @@ import { Link } from 'react-router-dom';
 
 function Users() {
   const [users, setUsers] = useState([]);
+  const [search, setSearch] = useState('');
 
-  useEffect(() => {
-    axios.get(`${process.env.REACT_APP_API_URL}/users`)
+  const fetchUsers = (searchTerm = '') => {
+    const url = searchTerm 
+      ? `${process.env.REACT_APP_API_URL}/users/search?search=${encodeURIComponent(searchTerm)}`
+      : `${process.env.REACT_APP_API_URL}/users`;
+    axios.get(url)
       .then(response => setUsers(response.data))
       .catch(error => console.error('Error fetching users:', error));
+  };
+
+  useEffect(() => {
+    fetchUsers();
   }, []);
 
   const handleDelete = async (id) => {
@@ -170,13 +189,19 @@ function Users() {
   return (
     <div>
       <Link to="/users/create">Add User</Link>
+      <input 
+        type="text" 
+        placeholder="Search..."
+        value={search}
+        onChange={(e) => { setSearch(e.target.value); fetchUsers(e.target.value); }}
+      />
 
       <table>
         <tbody>
           {users.map(user => (
             <tr key={user.id}>
-              <td>{user.user_name}</td>
-              <td>{user.user_email}</td>
+              <td>{user.name}</td>
+              <td>{user.email}</td>
               <td>
                 <Link to={`/users/edit/${user.id}`}>Edit</Link>
                 <button onClick={() => handleDelete(user.id)}>Delete</button>
@@ -195,12 +220,14 @@ function Users() {
 Step by step:
 
 1. `useState([])` creates local memory for the users list.
-2. `useEffect(..., [])` runs once when the page opens.
-3. `axios.get(...)` asks the backend for users.
-4. `setUsers(response.data)` stores the result.
-5. React renders one table row for each user.
-6. When delete is pressed, frontend calls backend delete API.
-7. After success, frontend removes that row from local state.
+2. `useState('')` creates local memory for the search text.
+3. `useEffect(..., [])` runs once when the page opens.
+4. `axios.get(...)` asks the backend for users.
+5. `setUsers(response.data)` stores the result.
+6. React renders one table row for each user.
+7. When delete is pressed, frontend calls backend delete API.
+8. After success, frontend removes that row from local state.
+9. When search changes, frontend calls `/users/search` and updates the list.
 
 ### 4.3 Important React ideas here
 
@@ -283,6 +310,15 @@ function ProductCreate() {
       alert('Could not create product.');
     }
   };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="products_name" value={formData.products_name} onChange={handleChange} />
+      <input name="products_category" value={formData.products_category} onChange={handleChange} />
+      <input name="products_price" value={formData.products_price} onChange={handleChange} />
+      <button type="submit" className="btn-save">Save</button>
+    </form>
+  );
 }
 ```
 
@@ -335,7 +371,104 @@ Meaning:
 
 ---
 
-## 6. Login Page Example
+## 6. Edit Form with Correct Data Mapping
+
+When editing, the backend returns raw database columns (`name`, `category`, `price`), but the form uses prefixed names (`products_name`, `products_category`, `products_price`). You must map them correctly.
+
+```js
+useEffect(() => {
+  axios.get(`${process.env.REACT_APP_API_URL}/products`, { params: { id } })
+    .then(response => {
+      const data = Array.isArray(response.data) ? response.data[0] : response.data;
+      if (data) {
+        setFormData({
+          products_name: data.name || '',
+          products_category: data.category || '',
+          products_price: data.price || ''
+        });
+      }
+    })
+    .catch(err => console.error('Failed to fetch product:', err));
+}, [id]);
+```
+
+Study note:
+
+- The GET response uses DB column names: `data.name`, `data.category`.
+- The form state uses prefixed names: `products_name`, `products_category`.
+- Always map response fields to form fields in the `useEffect`.
+
+---
+
+## 7. Search Input Example
+
+Every list page now has a search box that searches across multiple columns.
+
+```js
+const [search, setSearch] = useState('');
+
+const fetchProducts = (searchTerm = '') => {
+  const url = searchTerm 
+    ? `${process.env.REACT_APP_API_URL}/products/search?search=${encodeURIComponent(searchTerm)}`
+    : `${process.env.REACT_APP_API_URL}/products`;
+  axios.get(url)
+    .then(response => setProducts(response.data))
+    .catch(error => console.error('Error fetching products:', error));
+};
+
+// In JSX:
+<input
+  type="text"
+  placeholder="Search products by name, category, or price..."
+  value={search}
+  onChange={(e) => {
+    setSearch(e.target.value);
+    fetchProducts(e.target.value);
+  }}
+/>
+```
+
+Study note:
+
+- `encodeURIComponent` makes the search text safe for URLs.
+- If search is empty, fetch all records.
+- If search has text, call the `/search` endpoint.
+
+---
+
+## 8. Button Color: btn-save
+
+All save/submit buttons now use the `.btn-save` class.
+
+```jsx
+<button type="submit" className="btn-save">
+  Save
+</button>
+```
+
+CSS in `style.css`:
+
+```css
+.btn-save {
+  background-color: #10b981;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-save:hover {
+  background-color: #059669;
+}
+```
+
+---
+
+## 9. Login Page Example
 
 The login page is another useful example because it combines form input and navigation.
 
@@ -370,7 +503,7 @@ Study note:
 
 ---
 
-## 7. Frontend Flow in Simple Words
+## 10. Frontend Flow in Simple Words
 
 For most pages in this project, the flow is:
 
@@ -383,7 +516,7 @@ For most pages in this project, the flow is:
 
 ---
 
-## 8. When to Use Each Axios Method
+## 11. When to Use Each Axios Method
 
 Read data:
 
@@ -411,19 +544,26 @@ axios.delete(`${process.env.REACT_APP_API_URL}/users`, {
 })
 ```
 
+Search data:
+
+```js
+axios.get(`${process.env.REACT_APP_API_URL}/products/search?search=bread`)
+```
+
 ---
 
-## 9. Data Display Patterns
+## 12. Data Display Patterns
 
 This project mostly uses three simple UI patterns.
 
-### Table page
+### Table page with search
 
 Example: `Users.js`, `Products.js`, `Orders.js`
 
 Use this when you need:
 
 - list many records
+- search across multiple columns
 - edit or delete records
 - show actions per row
 
@@ -435,6 +575,7 @@ Use this when you need:
 
 - collect new data
 - submit one form
+- show a green **Save** button
 
 ### Edit form page
 
@@ -443,12 +584,13 @@ Example: `UserEdit.js`, `ProductEdit.js`
 Use this when you need:
 
 - load one existing record
+- map database columns to form fields
 - prefill the form
 - submit updated values
 
 ---
 
-## 10. Best Way to Study This Frontend
+## 13. Best Way to Study This Frontend
 
 Start in this order:
 
@@ -456,16 +598,18 @@ Start in this order:
 2. Read `frontend/src/components/Layout.js`
 3. Read `frontend/src/pages/Users.js`
 4. Read `frontend/src/pages/UserCreate.js`
-5. Read `frontend/src/pages/ProductCreate.js`
+5. Read `frontend/src/pages/ProductEdit.js` (to see data mapping)
 6. Compare the same pattern in other pages
 
-If you understand `Users.js` and `ProductCreate.js`, most of the new frontend becomes much easier.
+If you understand `Users.js`, `ProductCreate.js`, and `ProductEdit.js`, most of the new frontend becomes much easier.
 
 ---
 
-## 11. Short Summary
+## 14. Short Summary
 
 - Frontend means pages, forms, tables, and API calls.
-- `Users.js` is the best beginner example for table display and delete flow.
+- `Users.js` is the best beginner example for table display, search, and delete flow.
 - `ProductCreate.js` is the best second example for form submission.
+- `ProductEdit.js` shows how to map API response fields to form state.
 - Most other frontend pages repeat the same React pattern with different field names.
+- All save buttons use `className="btn-save"`.

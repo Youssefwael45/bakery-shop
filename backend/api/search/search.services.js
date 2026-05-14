@@ -1,6 +1,6 @@
-const con = require('../../db');
-
 /**
+ * Search services use the global `con` connection set up in oop_server.js
+ */
  * Generic search function for the bakery shop
  * Searches for items in a specified table by a specific column
  * 

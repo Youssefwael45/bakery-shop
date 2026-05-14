@@ -22,9 +22,13 @@ function DeliveryEdit() {
         const data = Array.isArray(response.data) ? response.data[0] : response.data;
         if (data) {
           setFormData({
-            ...data,
-            delivery_estimated_date: data.delivery_estimated_date ? data.delivery_estimated_date.split('T')[0] : '',
-            delivery_actual_date: data.delivery_actual_date ? data.delivery_actual_date.split('T')[0] : '',
+            delivery_address: data.address || '',
+            delivery_status: data.status || '',
+            delivery_tracking_number: data.tracking_number || '',
+            delivery_estimated_date: data.estimated_date ? data.estimated_date.split('T')[0] : '',
+            delivery_actual_date: data.actual_date ? data.actual_date.split('T')[0] : '',
+            delivery_arrival_time: data.arrival_time || '',
+            delivery_orders_id: data.orders_id || ''
           });
         }
       })
@@ -103,7 +107,7 @@ function DeliveryEdit() {
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary-form">Update Delivery</button>
+              <button type="submit" className="btn-save">Save</button>
               <Link to="/delivery" className="btn-secondary-form">Cancel</Link>
             </div>
           </form>

@@ -99,6 +99,51 @@ Go to: https://github.com/Youssefwae145/bakery-shop
 
 ---
 
+## 🗄️ Database Setup (One Time)
+
+If you need to set up the database on a new machine:
+
+```powershell
+# Import the SQL file
+mysql -u root -p "bakery shop" < "bakery_shop (5).sql"
+```
+
+If `order_products` table is missing, create it manually:
+
+```powershell
+mysql -u root -p -e "
+USE \`bakery shop\`;
+CREATE TABLE IF NOT EXISTS order_products (
+  id INT(11) NOT NULL AUTO_INCREMENT,
+  order_id INT(11) NOT NULL,
+  product_id INT(11) NOT NULL,
+  quantity INT(11) NOT NULL DEFAULT 1,
+  PRIMARY KEY (id),
+  KEY fk_order_products_order (order_id),
+  KEY fk_order_products_product (product_id),
+  CONSTRAINT fk_order_products_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_order_products_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+"
+```
+
+---
+
+## ⚙️ Environment Setup
+
+Create `backend/.env` with your database credentials:
+
+```env
+PORT=5000
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=bakery shop
+CORS_ORIGINS=http://localhost:3000
+```
+
+---
+
 ## 📋 For Future Changes (After Initial Push)
 
 When you make changes and want to push:

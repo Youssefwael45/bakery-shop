@@ -80,7 +80,7 @@ function UserCreate() {
             </div>
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary-form">Create User</button>
+              <button type="submit" className="btn-save">Save</button>
               <Link to="/users" className="btn-secondary-form">Cancel</Link>
             </div>
           </form>
