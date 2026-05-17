@@ -19,8 +19,8 @@ function Login() {
       });
 
       if (response.data.Status === 'OK') {
-        const { email: user_email, role: user_role } = response.data.User;
-        localStorage.setItem('user', JSON.stringify({ email: user_email, role: user_role }));
+        const { id: user_id, email: user_email, role: user_role } = response.data.User;
+        localStorage.setItem('user', JSON.stringify({ id: user_id, email: user_email, role: user_role }));
         navigate('/');
       } else {
         setError('Invalid email or password');

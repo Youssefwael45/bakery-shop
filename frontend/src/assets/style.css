@@ -189,8 +189,10 @@ a {
     text-decoration: none;
 }
 
-.btn-primary /*Add user button color */
-{
+.btn-primary
+
+/*Add user button color */
+    {
     background-color: #0284c7;
     color: white;
 }
@@ -284,9 +286,11 @@ a {
     color: white;
 }
 
-.badge-danger /*Admin button color*/
-{ 
-    background-color: #ef4444; 
+.badge-danger
+
+/*Admin button color*/
+    {
+    background-color: #ef4444;
     color: white;
 }
 
@@ -295,8 +299,10 @@ a {
     color: white;
 }
 
-.badge-secondary /*User button color*/
-{
+.badge-secondary
+
+/*User button color*/
+    {
     background-color: #6c7d6e;
     color: white;
 }

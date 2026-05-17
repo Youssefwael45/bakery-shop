@@ -6,9 +6,22 @@ import '../assets/style.css';
 function Delivery() {
   const [deliveries, setDeliveries] = useState([]);
   const [search, setSearch] = useState('');
+  const [userOrderIds, setUserOrderIds] = useState([]);
+
+  const userStr = localStorage.getItem('user');
+  const user = userStr ? JSON.parse(userStr) : null;
+  const isAdmin = user && (user.role?.toLowerCase() === 'admin' || user.role?.toLowerCase() === 'manager');
 
   useEffect(() => {
     fetchDeliveries();
+    if (!isAdmin && user?.id) {
+      axios.get(`${process.env.REACT_APP_API_URL}/orders`)
+        .then(response => {
+          const myOrders = response.data.filter(o => String(o.users_id) === String(user.id));
+          setUserOrderIds(myOrders.map(o => o.id));
+        })
+        .catch(error => console.error('Error fetching orders for delivery filter:', error));
+    }
   }, []);
 
   const fetchDeliveries = (searchTerm = '') => {
@@ -52,9 +65,9 @@ function Delivery() {
       <div className="page-header">
         <div>
           <h1>Delivery</h1>
-          <p>Track and manage deliveries</p>
+          <p>{isAdmin ? 'Track and manage deliveries' : 'Track your deliveries'}</p>
         </div>
-        <Link to="/delivery/create" className="btn btn-primary">+ Add Delivery</Link>
+        {isAdmin && <Link to="/delivery/create" className="btn btn-primary">+ Add Delivery</Link>}
       </div>
 
       <div style={{ marginBottom: '16px' }}>
@@ -79,35 +92,43 @@ function Delivery() {
               <th>Est. Date</th>
               <th>Actual Date</th>
               <th>Order ID</th>
-              <th style={{ textAlign: 'center' }}>Actions</th>
+              {isAdmin && <th style={{ textAlign: 'center' }}>Actions</th>}
             </tr>
           </thead>
           <tbody>
-            {deliveries.length > 0 ? deliveries.map(delivery => (
-              <tr key={delivery.id}>
-                <td>{delivery.id}</td>
-                <td>{delivery.address}</td>
-                <td><span className={getStatusClass(delivery.status)}>{delivery.status}</span></td>
-                <td>{delivery.tracking_number}</td>
-                <td>{delivery.estimated_date ? new Date(delivery.estimated_date).toLocaleDateString() : '-'}</td>
-                <td>{delivery.actual_date ? new Date(delivery.actual_date).toLocaleDateString() : '-'}</td>
-                <td>{delivery.orders_id}</td>
-                <td className="actions-cell">
-                  <Link to={`/delivery/edit/${delivery.id}`} className="btn-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                    </svg>
-                  </Link>
-                  <button className="btn-icon" onClick={() => handleDelete(delivery.id)}>
-                    <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#dc3545" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                    </svg>
-                  </button>
-                </td>
-              </tr>
-            )) : (
-              <tr><td colSpan="8" style={{ textAlign: 'center', padding: '20px' }}>No deliveries found</td></tr>
-            )}
+            {(() => {
+              const displayedDeliveries = isAdmin
+                ? deliveries
+                : deliveries.filter(d => userOrderIds.includes(d.orders_id));
+
+              return displayedDeliveries.length > 0 ? displayedDeliveries.map(delivery => (
+                <tr key={delivery.id}>
+                  <td>{delivery.id}</td>
+                  <td>{delivery.address}</td>
+                  <td><span className={getStatusClass(delivery.status)}>{delivery.status}</span></td>
+                  <td>{delivery.tracking_number}</td>
+                  <td>{delivery.estimated_date ? new Date(delivery.estimated_date).toLocaleDateString() : '-'}</td>
+                  <td>{delivery.actual_date ? new Date(delivery.actual_date).toLocaleDateString() : '-'}</td>
+                  <td>{delivery.orders_id}</td>
+                  {isAdmin && (
+                    <td className="actions-cell">
+                      <Link to={`/delivery/edit/${delivery.id}`} className="btn-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                        </svg>
+                      </Link>
+                      <button className="btn-icon" onClick={() => handleDelete(delivery.id)}>
+                        <svg xmlns="http://www.w3.org/2000/svg" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="#dc3545" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              )) : (
+                <tr><td colSpan={isAdmin ? "8" : "7"} style={{ textAlign: 'center', padding: '20px' }}>No deliveries found</td></tr>
+              );
+            })()}
           </tbody>
         </table>
       </div>

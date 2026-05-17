@@ -4,6 +4,10 @@ import '../assets/style.css';
 
 function Layout() {
   const navigate = useNavigate();
+  
+  const userStr = localStorage.getItem('user');
+  const user = userStr ? JSON.parse(userStr) : null;
+  const isAdmin = user && (user.role?.toLowerCase() === 'admin' || user.role?.toLowerCase() === 'manager');
 
   const handleLogout = () => {
     localStorage.removeItem('user');
@@ -23,18 +27,29 @@ function Layout() {
             </svg>
             Bakery Shop
           </h2>
-          <p>Management</p>
+          <p>{isAdmin ? 'Management' : 'Customer'}</p>
         </div>
 
         <nav className="sidebar-nav">
-          <Link to="/" className="nav-item">Dashboard</Link>
-          <Link to="/users" className="nav-item">Users</Link>
-          <Link to="/products" className="nav-item">Products</Link>
-          <Link to="/orders" className="nav-item">Orders</Link>
-          <Link to="/reviews" className="nav-item">Reviews</Link>
-          <Link to="/payments" className="nav-item">Payments</Link>
-          <Link to="/delivery" className="nav-item">Delivery</Link>
-
+          {isAdmin ? (
+            <>
+              <Link to="/" className="nav-item">Dashboard</Link>
+              <Link to="/users" className="nav-item">Users</Link>
+              <Link to="/products" className="nav-item">Products</Link>
+              <Link to="/orders" className="nav-item">Orders</Link>
+              <Link to="/reviews" className="nav-item">Reviews</Link>
+              <Link to="/payments" className="nav-item">Payments</Link>
+              <Link to="/delivery" className="nav-item">Delivery</Link>
+            </>
+          ) : (
+            <>
+              <Link to="/products" className="nav-item">Products Menu</Link>
+              <Link to="/orders" className="nav-item">My Orders</Link>
+              <Link to="/reviews" className="nav-item">Reviews</Link>
+              <Link to="/payments" className="nav-item">My Payments</Link>
+              <Link to="/delivery" className="nav-item">My Delivery</Link>
+            </>
+          )}
         </nav>
 
         <div style={{ padding: '10px', marginTop: 'auto' }}>
