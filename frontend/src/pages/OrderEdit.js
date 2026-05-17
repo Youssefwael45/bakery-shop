@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import '../assets/style.css';
@@ -6,15 +6,19 @@ import '../assets/style.css';
 function OrderEdit() {
   const navigate = useNavigate();
   const { id } = useParams();
+
   const [formData, setFormData] = useState({
     orders_date: '',
     orders_status: '',
     orders_total_amount: '',
     orders_users_id: '',
-    orders_products_id: '',
   });
 
+  // Products linked to this order (auto-loaded from order_products table)
+  const [linkedProducts, setLinkedProducts] = useState([]);
+
   useEffect(() => {
+    // Load order details
     axios.get(`${process.env.REACT_APP_API_URL}/orders`, { params: { id } })
       .then(response => {
         const data = Array.isArray(response.data) ? response.data[0] : response.data;
@@ -24,11 +28,15 @@ function OrderEdit() {
             orders_status: data.status || '',
             orders_total_amount: data.total_amount || '',
             orders_users_id: data.users_id || '',
-            orders_products_id: data.products_id || ''
           });
         }
       })
       .catch(err => console.error('Failed to fetch order:', err));
+
+    // Auto-load products belonging to this order
+    axios.get(`${process.env.REACT_APP_API_URL}/orders/${id}/products`)
+      .then(response => setLinkedProducts(Array.isArray(response.data) ? response.data : []))
+      .catch(err => console.error('Failed to fetch order products:', err));
   }, [id]);
 
   const handleChange = (e) => {
@@ -87,9 +95,25 @@ function OrderEdit() {
               </div>
             </div>
 
+            {/* Auto-populated product list from order_products table */}
             <div className="form-group">
-              <label className="form-label">Product ID</label>
-              <input type="number" name="orders_products_id" className="form-control" value={formData.orders_products_id} onChange={handleChange} required />
+              <label className="form-label">Products in this Order</label>
+              {linkedProducts.length > 0 ? (
+                <div className="order-products-list">
+                  {linkedProducts.map((p, idx) => (
+                    <div key={p.order_product_id || idx} className="order-product-item">
+                      <span className="order-product-id">ID: {p.product_id}</span>
+                      <span className="order-product-name">{p.name}</span>
+                      <span className="order-product-qty">×{p.quantity}</span>
+                      <span className="order-product-price">${parseFloat(p.price || 0).toFixed(2)}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="form-control" style={{ color: '#9ca3af', background: '#f9fafb' }}>
+                  No products linked to this order
+                </div>
+              )}
             </div>
 
             <div className="form-actions">

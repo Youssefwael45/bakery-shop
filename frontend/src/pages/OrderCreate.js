@@ -45,8 +45,14 @@ function OrderCreate() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(`${process.env.REACT_APP_API_URL}/orders`, formData);
-      navigate('/orders');
+      const response = await axios.post(`${process.env.REACT_APP_API_URL}/orders`, formData);
+      if (!isAdmin) {
+        // For regular users: redirect to checkout payment step
+        const orderId = response.data?.orderId || '';
+        navigate(`/checkout/payment?orderId=${orderId}&amount=${formData.orders_total_amount}&userId=${formData.orders_users_id}`);
+      } else {
+        navigate('/orders');
+      }
     } catch (err) {
       console.error('Failed to create order:', err);
       const errorMessage = err.response?.data?.Error || err.response?.data?.Message || 'Could not create order.';

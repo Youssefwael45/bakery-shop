@@ -302,25 +302,22 @@ a {
     color: white;
 }
 
-.badge-info
 
 /* Info badge color (Card payment method) */
-    {
+.badge-info {
     background-color: #17a2b8;
     color: white;
 }
 
-.badge-secondary
+/* User button color*/
 
-/*User button color*/
-    {
+.badge-secondary {
     background-color: #6c7d6e;
     color: white;
 }
 
-/* ==============================
- * 9. Actions column (Lines 325 to 333)
- * ============================== */
+/* Actions column (Lines 325 to 333) */
+
 .actions-cell {
     display: flex;
     flex-direction: column;
@@ -329,9 +326,7 @@ a {
     gap: 10px;
 }
 
-/* ==============================
- * 10. Forms (Lines 334 to 467)
- * ============================== */
+/* Forms (Lines 334 to 467) */
 .form-container {
     max-width: 800px;
 }
@@ -421,6 +416,7 @@ a {
     cursor: pointer;
 }
 
+/* Primary form submit background hover color */
 .btn-primary-form:hover {
     background-color: #0369a1;
 }
@@ -463,6 +459,57 @@ a {
 
 .btn-save:hover {
     background-color: #059669;
+}
+
+/* ==============================
+ * Order Products List (in OrderEdit)
+ * ============================== */
+.order-products-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 8px;
+    background: #f9fafb;
+}
+
+.order-product-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.order-product-id {
+    background: #eff6ff;
+    color: #0284c7;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.order-product-name {
+    flex: 1;
+    font-weight: 500;
+    color: #111827;
+}
+
+.order-product-qty {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.order-product-price {
+    font-weight: 600;
+    color: #10b981;
+    white-space: nowrap;
 }
 
 @media (max-width: 768px) {

@@ -50,13 +50,21 @@ router.post('/', (req, res) => {
         });
     }
 
+    // Extract product ID for storing in the orders table directly (for database schema consistency)
+    let productsId = req.body.orders_products_id || null;
+    const products = req.body.products;
+    if (!productsId && products && Array.isArray(products) && products.length > 0) {
+        productsId = products[0].product_id;
+    }
+
     con.query(
-        "INSERT INTO orders (date, status, total_amount, users_id) VALUES (?, ?, ?, ?)",
+        "INSERT INTO orders (date, status, total_amount, users_id, products_id) VALUES (?, ?, ?, ?, ?)",
         [
             req.body.orders_date || new Date().toISOString().slice(0, 19).replace('T', ' '),
             req.body.orders_status,
             req.body.orders_total_amount,
-            req.body.orders_users_id
+            req.body.orders_users_id,
+            productsId
         ],
         (err, result) => {
             if (err) {
@@ -71,7 +79,6 @@ router.post('/', (req, res) => {
             const orderId = result.insertId;
 
             // If products are provided, insert into order_products (m:m)
-            const products = req.body.products;
             if (products && Array.isArray(products) && products.length > 0) {
                 const values = products.map(p => [orderId, p.product_id, p.quantity || 1]);
                 con.query(
@@ -107,21 +114,63 @@ router.post('/', (req, res) => {
 
 
 router.delete('/', (req, res) => {
-    var orders_id = req.query.id;
-    con.query("DELETE FROM orders WHERE id = ?", [orders_id], function (err, result, fields) {
-        if (err) {
-            return res.status(500).json({ "Status": "Error", "Message": err.message });
+    const orders_id = req.query.id;
+    if (!orders_id) {
+        return res.status(400).json({ "Status": "Error", "Message": "Missing order ID" });
+    }
+
+    // 1. Delete associated deliveries first
+    con.query("DELETE FROM delivery WHERE orders_id = ?", [orders_id], function (err1) {
+        if (err1) {
+            console.error("Error deleting deliveries:", err1);
+            return res.status(500).json({ "Status": "Error", "Message": "Failed to delete related deliveries." });
         }
-        res.json({ "Status": "OK", "Message": "Record Id [" + req.query.id + "] deleted Successfully" });
-        console.log("Delete Request Received for record [" + req.query.id + "] received");
+
+        // 2. Delete associated payments next
+        con.query("DELETE FROM payments WHERE orders_id = ?", [orders_id], function (err2) {
+            if (err2) {
+                console.error("Error deleting payments:", err2);
+                return res.status(500).json({ "Status": "Error", "Message": "Failed to delete related payments." });
+            }
+
+            // 3. Delete associated order product relations
+            con.query("DELETE FROM order_products WHERE order_id = ?", [orders_id], function (err3) {
+                if (err3) {
+                    console.error("Error deleting order products:", err3);
+                    return res.status(500).json({ "Status": "Error", "Message": "Failed to delete related order products." });
+                }
+
+                // 4. Finally delete the parent order row
+                con.query("DELETE FROM orders WHERE id = ?", [orders_id], function (err4, result) {
+                    if (err4) {
+                        console.error("Error deleting order:", err4);
+                        return res.status(500).json({ "Status": "Error", "Message": "Failed to delete the order record." });
+                    }
+                    res.json({ "Status": "OK", "Message": "Order " + orders_id + " and all related records deleted successfully." });
+                    console.log("Order " + orders_id + " cleanly deleted.");
+                });
+            });
+        });
     });
 });
 
 
 router.put('/:id', (req, res) => {
     console.log("PUT Request Received");
-    con.query("UPDATE orders SET date = ?, status = ?, total_amount = ?, users_id = ? WHERE id = ?",
-        [req.body.orders_date, req.body.orders_status, req.body.orders_total_amount, req.body.orders_users_id, req.params.id],
+    
+    let query = "UPDATE orders SET date = ?, status = ?, total_amount = ?, users_id = ?";
+    let params = [req.body.orders_date, req.body.orders_status, req.body.orders_total_amount, req.body.orders_users_id];
+
+    // Only update products_id if it is explicitly provided (to avoid setting it to NULL on basic order updates)
+    if (req.body.orders_products_id !== undefined) {
+        query += ", products_id = ?";
+        params.push(req.body.orders_products_id);
+    }
+
+    query += " WHERE id = ?";
+    params.push(req.params.id);
+
+    con.query(query, params,
         function (err, result, fields) {
             if (err) {
                 return res.status(500).json({ "Status": "Error", "Message": err.message });

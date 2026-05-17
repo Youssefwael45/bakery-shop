@@ -30,7 +30,7 @@ router.get('/', (req, res) => {
 
 
 router.post('/', (req, res) => {
-    const requiredFields = ['delivery_address', 'delivery_status', 'delivery_tracking_number', 'delivery_estimated_date', 'delivery_actual_date', 'delivery_arrival_time', 'delivery_orders_id'];
+    const requiredFields = ['delivery_address', 'delivery_status', 'delivery_estimated_date', 'delivery_orders_id'];
     const missingFields = requiredFields.filter(field => !req.body[field]);
 
     if (missingFields.length > 0) {
@@ -40,15 +40,23 @@ router.post('/', (req, res) => {
         });
     }
 
+    // Auto-generate tracking number if not provided (DB column is NOT NULL)
+    const trackingNumber = req.body.delivery_tracking_number ||
+        'TRK-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+    // actual_date defaults to estimated_date; arrival_time defaults to 0
+    const actualDate    = req.body.delivery_actual_date   || req.body.delivery_estimated_date;
+    const arrivalTime   = req.body.delivery_arrival_time  || 0;
+
     con.query(
         "INSERT INTO delivery (address, status, tracking_number, estimated_date, actual_date, arrival_time, orders_id) VALUES (?, ?, ?, ?, ?, ?, ?)", 
         [
             req.body.delivery_address,
             req.body.delivery_status,
-            req.body.delivery_tracking_number,
+            trackingNumber,
             req.body.delivery_estimated_date,
-            req.body.delivery_actual_date,
-            req.body.delivery_arrival_time,
+            actualDate,
+            arrivalTime,
             req.body.delivery_orders_id,
         ],
         (err, result) => {
@@ -64,11 +72,13 @@ router.post('/', (req, res) => {
             res.json({
                 "Status": "OK",
                 "Message": "delivery created successfully",
-                "deliveryId": result.insertId
+                "deliveryId": result.insertId,
+                "trackingNumber": trackingNumber
             });
         }
     );
 });
+
 
 
     

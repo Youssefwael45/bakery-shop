@@ -29,6 +29,9 @@ import Delivery from './pages/Delivery';
 import DeliveryCreate from './pages/DeliveryCreate';
 import DeliveryEdit from './pages/DeliveryEdit';
 
+import CheckoutPayment from './pages/CheckoutPayment';
+import CheckoutDelivery from './pages/CheckoutDelivery';
+
 
 function PrivateRoute({ children }) {
   const user = localStorage.getItem('user');
@@ -76,6 +79,10 @@ function App() {
           <Route path="/reviews/create" element={<ReviewCreate />} />
           <Route path="/reviews/edit/:id" element={<ReviewEdit />} />
           <Route path="/delivery" element={<Delivery />} />
+
+          {/* Checkout Flow: Order → Payment → Delivery (regular users) */}
+          <Route path="/checkout/payment"  element={<CheckoutPayment />} />
+          <Route path="/checkout/delivery" element={<CheckoutDelivery />} />
         </Route>
       </Routes>
     </BrowserRouter>
