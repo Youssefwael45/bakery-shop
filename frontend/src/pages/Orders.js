@@ -42,6 +42,7 @@ function Orders() {
       case 'delivered': return 'badge badge-success';
       case 'pending': return 'badge badge-warning';
       case 'cancelled': return 'badge badge-danger';
+      case 'preparing': return 'badge badge-secondary';
       default: return 'badge badge-info';
     }
   };

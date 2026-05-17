@@ -51,11 +51,11 @@ router.post('/', (req, res) => {
     }
 
     con.query(
-        "INSERT INTO orders (date, status, total_amount, users_id) VALUES (?, ?, ?, ?)", 
+        "INSERT INTO orders (date, status, total_amount, users_id) VALUES (?, ?, ?, ?)",
         [
             req.body.orders_date || new Date().toISOString().slice(0, 19).replace('T', ' '),
             req.body.orders_status,
-            req.body.orders_total_amount, 
+            req.body.orders_total_amount,
             req.body.orders_users_id
         ],
         (err, result) => {
@@ -67,9 +67,9 @@ router.post('/', (req, res) => {
                     "Error": err.sqlMessage
                 });
             }
-            
+
             const orderId = result.insertId;
-            
+
             // If products are provided, insert into order_products (m:m)
             const products = req.body.products;
             if (products && Array.isArray(products) && products.length > 0) {
@@ -95,7 +95,7 @@ router.post('/', (req, res) => {
                     }
                 );
             }
-            
+
             res.json({
                 "Status": "OK",
                 "Message": "order created successfully",
@@ -112,23 +112,23 @@ router.delete('/', (req, res) => {
         if (err) {
             return res.status(500).json({ "Status": "Error", "Message": err.message });
         }
-        res.json({"Status":"OK", "Message" : "Record Id ["+req.query.id+"] deleted Successfully"});
-        console.log("Delete Request Received for record ["+req.query.id+"] received");
+        res.json({ "Status": "OK", "Message": "Record Id [" + req.query.id + "] deleted Successfully" });
+        console.log("Delete Request Received for record [" + req.query.id + "] received");
     });
 });
 
 
-router.put('/:id', (req, res) => { 
-    console.log("PUT Request Received");         
-    con.query("UPDATE orders SET date = ?, status = ?, total_amount = ?, users_id = ? WHERE id = ?", 
-    [req.body.orders_date, req.body.orders_status, req.body.orders_total_amount, req.body.orders_users_id, req.params.id], 
-    function (err, result, fields) { 
-        if (err) {
-            return res.status(500).json({ "Status": "Error", "Message": err.message });
-        }
-        res.json({ "Status": "OK", "Message": "orders updated successfully", "AffectedRows": result.affectedRows }); 
-        console.log("Record Id ["+ req.params.id + "] is Updated Successfully");
-    }); 
+router.put('/:id', (req, res) => {
+    console.log("PUT Request Received");
+    con.query("UPDATE orders SET date = ?, status = ?, total_amount = ?, users_id = ? WHERE id = ?",
+        [req.body.orders_date, req.body.orders_status, req.body.orders_total_amount, req.body.orders_users_id, req.params.id],
+        function (err, result, fields) {
+            if (err) {
+                return res.status(500).json({ "Status": "Error", "Message": err.message });
+            }
+            res.json({ "Status": "OK", "Message": "orders updated successfully", "AffectedRows": result.affectedRows });
+            console.log("Record Id [" + req.params.id + "] is Updated Successfully");
+        });
 });
 
 // --- Order Products (m:m Associative Entity) ---
@@ -153,11 +153,11 @@ router.get('/:id/products', (req, res) => {
 router.post('/:id/products', (req, res) => {
     const orderId = req.params.id;
     const { product_id, quantity } = req.body;
-    
+
     if (!product_id) {
         return res.status(400).json({ "Status": "Error", "Message": "product_id is required" });
     }
-    
+
     con.query(
         "INSERT INTO order_products (order_id, product_id, quantity) VALUES (?, ?, ?)",
         [orderId, product_id, quantity || 1],
@@ -178,11 +178,11 @@ router.post('/:id/products', (req, res) => {
 router.delete('/:id/products', (req, res) => {
     const orderId = req.params.id;
     const productId = req.query.product_id;
-    
+
     if (!productId) {
         return res.status(400).json({ "Status": "Error", "Message": "product_id query parameter is required" });
     }
-    
+
     con.query(
         "DELETE FROM order_products WHERE order_id = ? AND product_id = ?",
         [orderId, productId],
@@ -205,7 +205,7 @@ router.get('/search', (req, res) => {
     if (!search) {
         return res.status(400).json({ "Status": "Error", "Message": "Missing search parameter" });
     }
-    
+
     const searchTerm = `%${search}%`;
     const query = `
         SELECT o.*, 
@@ -220,10 +220,10 @@ router.get('/search', (req, res) => {
         ORDER BY o.id ASC
         LIMIT 50
     `;
-    
+
     con.query(query, [searchTerm, searchTerm, searchTerm], function (err, result, fields) {
         if (err) {
-            return res.status(500).json({"Status": "Error", "Message": err.message});
+            return res.status(500).json({ "Status": "Error", "Message": err.message });
         }
         res.json(result);
         console.log(result);

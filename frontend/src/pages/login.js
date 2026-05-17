@@ -19,7 +19,7 @@ function Login() {
       });
 
       if (response.data.Status === 'OK') {
-        const { user_email, user_role } = response.data.user;
+        const { email: user_email, role: user_role } = response.data.User;
         localStorage.setItem('user', JSON.stringify({ email: user_email, role: user_role }));
         navigate('/');
       } else {

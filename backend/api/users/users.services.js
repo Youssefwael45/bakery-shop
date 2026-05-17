@@ -122,21 +122,35 @@ router.get('/search', (req, res) => {
     console.log(`Incoming SEARCH Request for users: ${search}`);
 });
 
-router.get('/login', (req, res) => {
+router.post('/login', (req, res) => {
+    const { email, password } = req.body;
+    if (!email || !password) {
+        return res.status(400).json({ "Status": "Error", "Message": "Email and password are required" });
+    }
+
     con.query("SELECT * FROM users WHERE email = ? AND password = ?",
-    [req.body.email, req.body.password], function (err, result, fields) {
-        if (err) {res.json({"Status": "Error","Message": err});}
-        else{
-            if (result.length == 0){
-                res.json({"Status": "Error","Message": "Authentication Failed, Check username or password ...!!!"}); 
-                console.log(result);
-            } else {
-                res.json({"Status": "OK","Message": "Loged In Successfully"});
-                console.log(result);
-            }
+    [email, password], function (err, result, fields) {
+        if (err) {
+            console.error("Login Error:", err);
+            return res.status(500).json({"Status": "Error","Message": "Database error during login"});
+        }
+        
+        if (result.length == 0){
+            res.json({"Status": "Error","Message": "Authentication Failed, Check email or password ...!!!"}); 
+        } else {
+            res.json({
+                "Status": "OK",
+                "Message": "Logged In Successfully",
+                "User": {
+                    "id": result[0].id,
+                    "name": result[0].name,
+                    "email": result[0].email,
+                    "role": result[0].role
+                }
+            });
         }
     });
-    console.log(`Incoming SEARCH Request`);
+    console.log(`Login attempt for: ${email}`);
 });
 
 module.exports = router;

@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import '../assets/style.css';
@@ -42,13 +42,13 @@ function ReviewCreate() {
           <form onSubmit={handleSubmit}>
             <div className="form-row">
               <div className="form-group half-width">
-                <label className="form-label">Rating (1â€“5)</label>
+                <label className="form-label">Rating (1-5)</label>
                 <select name="reviews_rate" className="form-control form-select" value={formData.reviews_rate} onChange={handleChange} required>
-                  <option value="5">5 â€” Excellent</option>
-                  <option value="4">4 â€” Good</option>
-                  <option value="3">3 â€” Average</option>
-                  <option value="2">2 â€” Poor</option>
-                  <option value="1">1 â€” Terrible</option>
+                  <option value="5">5 - Excellent</option>
+                  <option value="4">4 - Good</option>
+                  <option value="3">3 - Average</option>
+                  <option value="2">2 - Poor</option>
+                  <option value="1">1 - Terrible</option>
                 </select>
               </div>
               <div className="form-group half-width">

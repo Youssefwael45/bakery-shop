@@ -40,8 +40,9 @@ function Delivery() {
   const getStatusClass = (status) => {
     switch (status?.toLowerCase()) {
       case 'delivered': return 'badge badge-success';
-      case 'delivery is in progress': return 'badge badge-info';
-      case 'prepared': return 'badge badge-warning';
+      case 'delivery is in progress': return 'badge badge-success';
+      case 'prepared': return 'badge badge-secondary';
+      case 'pending': return 'badge badge-warning';
       default: return 'badge badge-secondary';
     }
   };

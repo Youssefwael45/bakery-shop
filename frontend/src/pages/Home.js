@@ -58,7 +58,7 @@ function Home() {
       <div className="page-header">
         <div>
           <h1>Dashboard</h1>
-          <p>Bakery Shop â€” System Overview</p>
+          <p>Bakery Shop System Overview</p>
         </div>
         <div style={{ color: '#6b7280', fontSize: '14px' }}>{new Date().toLocaleDateString()}</div>
       </div>
