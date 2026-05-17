@@ -40,13 +40,13 @@ a {
     color: var(--color-primary);
 }
 
-/* Layout */
+/* Layout (Lines 43 to 48) */
 .app-container {
     display: flex;
     height: 100vh;
 }
 
-/* Sidebar */
+/* Sidebar (Lines 49 to 114) */
 .sidebar {
     width: 250px;
     background-color: var(--bg-sidebar);
@@ -112,7 +112,7 @@ a {
     border-left: 4px solid #3b82f6;
 }
 
-/* Main Content */
+/* Main Content (Lines 115 to 146) */
 .main-content {
     flex: 1;
     display: flex;
@@ -144,7 +144,7 @@ a {
     padding: 32px;
 }
 
-/* Page Header */
+/* Page Header (Lines 147 to 166) */
 .page-header {
     display: flex;
     justify-content: space-between;
@@ -164,7 +164,7 @@ a {
     margin-top: 4px;
 }
 
-/* Cards */
+/* Cards (Lines 167 to 176) */
 .card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
@@ -174,7 +174,7 @@ a {
     margin-bottom: 20px;
 }
 
-/* Buttons */
+/* Buttons (Lines 177 to 235) */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -197,21 +197,25 @@ a {
     color: white;
 }
 
+/* Add user background button color */
 .btn-primary:hover {
     background-color: #0369a1;
     color: white;
 }
 
+/* Secondary button color (Cancel/Back) */
 .btn-secondary {
     background-color: white;
     color: #374151;
     border: 1px solid #d1d5db;
 }
 
+/* Secondary button background color (Cancel/Back) */
 .btn-secondary:hover {
     background-color: #f9fafb;
 }
 
+/* Icon action button color (Edit/Delete) */
 .btn-icon {
     background: none;
     border: none;
@@ -227,7 +231,7 @@ a {
     color: #0284c7;
 }
 
-/* Table */
+/* Table (Lines 236 to 275) */
 .table-container {
     background-color: white;
     border: 1px solid var(--border-color);
@@ -267,7 +271,7 @@ a {
     background-color: #f9fafb;
 }
 
-/* Badges */
+/*  Badges (Lines 276 to 324) */
 .badge {
     display: inline-flex;
     padding: 2px 10px;
@@ -276,11 +280,15 @@ a {
     font-weight: 600;
 }
 
-.badge-success {
+.badge-success
+
+/* Success badge color (Delivered/5-Star) */
+    {
     background-color: #22c55e;
     color: white;
 }
 
+/* Warning badge color (Pending/3-Star) */
 .badge-warning {
     background-color: #eab308;
     color: white;
@@ -294,7 +302,10 @@ a {
     color: white;
 }
 
-.badge-info {
+.badge-info
+
+/* Info badge color (Card payment method) */
+    {
     background-color: #17a2b8;
     color: white;
 }
@@ -307,7 +318,9 @@ a {
     color: white;
 }
 
-/* Actions column */
+/* ==============================
+ * 9. Actions column (Lines 325 to 333)
+ * ============================== */
 .actions-cell {
     display: flex;
     flex-direction: column;
@@ -316,7 +329,9 @@ a {
     gap: 10px;
 }
 
-/* Forms */
+/* ==============================
+ * 10. Forms (Lines 334 to 467)
+ * ============================== */
 .form-container {
     max-width: 800px;
 }
@@ -392,7 +407,10 @@ a {
     margin-top: 24px;
 }
 
-.btn-primary-form {
+.btn-primary-form
+
+/* Primary form submit button color */
+    {
     background-color: #0284c7;
     color: white;
     border: none;
@@ -407,7 +425,10 @@ a {
     background-color: #0369a1;
 }
 
-.btn-secondary-form {
+.btn-secondary-form
+
+/* Secondary form cancel button color */
+    {
     background-color: white;
     color: #374151;
     border: 1px solid #d1d5db;
@@ -425,7 +446,10 @@ a {
     background-color: #f9fafb;
 }
 
-.btn-save {
+.btn-save
+
+/* Save action button color */
+    {
     background-color: #10b981;
     color: white;
     border: none;
