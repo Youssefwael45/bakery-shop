@@ -1,7 +1,7 @@
 /**
  * Search services use the global `con` connection set up in oop_server.js
  */
- * Generic search function for the bakery shop
+/**Generic search function for the bakery shop
  * Searches for items in a specified table by a specific column
  * 
  * @param {string} table - Table name (e.g., 'products', 'users', 'orders')
@@ -60,7 +60,7 @@ function searchMultipleColumns(table, columns, keyword, callback) {
   // Example: WHERE products_name LIKE ? OR products_category LIKE ?
   const whereConditions = columns.map(col => `${col} LIKE ?`).join(' OR ');
   const searchQuery = `SELECT * FROM ${table} WHERE ${whereConditions} LIMIT 50`;
-  
+
   // Create array of search terms (one for each column)
   const searchTerms = columns.map(() => `%${keyword}%`);
 
