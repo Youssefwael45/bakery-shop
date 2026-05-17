@@ -42,30 +42,11 @@ function CheckoutPayment() {
   return (
     <div className="content-wrapper">
 
-      {/* ── Step Progress Indicator ── */}
-      <div className="checkout-steps">
-        <div className="checkout-step completed">
-          <div className="step-circle">✓</div>
-          <span className="step-label">Order</span>
-        </div>
-        <div className="checkout-connector active"></div>
-        <div className="checkout-step active">
-          <div className="step-circle">2</div>
-          <span className="step-label">Payment</span>
-        </div>
-        <div className="checkout-connector"></div>
-        <div className="checkout-step">
-          <div className="step-circle">3</div>
-          <span className="step-label">Delivery</span>
-        </div>
-      </div>
-
       <div className="page-header">
         <div>
           <h1>Payment Details</h1>
           <p>Step 2 of 3 — Choose how you'd like to pay</p>
         </div>
-        <Link to="/orders" className="btn-secondary-form">Cancel Order</Link>
       </div>
 
       <div className="form-container">
