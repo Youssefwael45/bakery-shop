@@ -725,3 +725,20 @@ If you understand `users`, `products`, and `orders`, the rest of the backend wil
 - `orders` shows many-to-many with `order_products`.
 - Every entity has `/search` using `LIKE` across multiple columns.
 - The same pattern is reused in most other backend files.
+
+---
+
+## 16. Stateless RBAC & Data Isolation
+
+In this system, **Role-Based Access Control (RBAC)** is primarily handled by the **Frontend**. 
+
+The backend is intentionally kept **stateless and generic**:
+- Endpoints like `GET /api/payments` return *all* payments.
+- Endpoints like `GET /api/orders` return *all* orders.
+
+**Why?**
+1. **Simplicity:** The backend remains extremely simple and easy to learn. It just serves data from MySQL directly.
+2. **Frontend Responsibility:** The React frontend checks the `user.role` from `localStorage`.
+   - If the user is an `admin`, it shows the full array of data.
+   - If the user is a `user` (Customer), the frontend filters the data *before displaying it* (e.g. `payments.filter(p => p.user_id === user.id)`).
+3. **API Reusability:** By keeping the backend generic, the same `/api/orders` endpoint can be consumed by an Admin Dashboard app, a Customer Mobile App, or a Reporting tool without needing separate API routes for each role!

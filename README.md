@@ -14,10 +14,11 @@ This project teaches:
 - ✅ Connecting React to APIs with Axios
 - ✅ State management with React Context
 - ✅ Component-based architecture
-- ✅ Form handling and validation
-- ✅ Data tables and UI with custom CSS
+- ✅ Form handling, validation, and dynamic dropdowns
+- ✅ Data tables, UI with custom CSS, and visual Badges
 - ✅ CORS and API security
 - ✅ Environment variables and configuration
+- ✅ Role-Based Access Control (RBAC) & Data Isolation
 
 ---
 
@@ -297,9 +298,11 @@ npm run build          # Build for production
 ✅ **Password Hashing** - Secure password storage
 ✅ **CORS** - Controlled access from frontend
 ✅ **Authorization Headers** - Token validation on API
-✅ **Protected Routes** - Frontend route protection
+✅ **Protected Routes** - Frontend route protection using PrivateRoute & AdminRoute
 ✅ **Environment Variables** - Secret management
 ✅ **Prevent Related Deletion** - Cannot delete products that exist in orders
+✅ **Role-Based Access Control (RBAC)** - Distinguishes between Admin/Manager (full access) and Standard User (read-only, filtered views)
+✅ **Data Isolation** - Users can only view and manage their own orders, payments, and reviews
 
 ---
 
@@ -337,6 +340,8 @@ mysql -u root -p < "bakery_shop (5).sql"
 10. **Many-to-Many Relationships** - Using associative entities (`order_products`)
 11. **Search Any Column** - Using `LIKE` with `OR` across multiple columns
 12. **Prevent Deleting Related Records** - Check foreign key relationships before delete
+13. **Role-Based Access Control (RBAC)** - Implementing distinct Admin vs Customer experiences on the frontend
+14. **Dynamic Data Fetching** - Fetching associative data (e.g., User Names instead of raw IDs) for clean, user-friendly tables
 
 ---
 

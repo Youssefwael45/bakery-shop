@@ -107,16 +107,18 @@ Simple idea:
   <Route path="/login" element={<Login />} />
 
   <Route element={<PrivateRoute><Layout /></PrivateRoute>}>
-    <Route path="/" element={<Home />} />
-    <Route path="/users" element={<Users />} />
-    <Route path="/users/create" element={<UserCreate />} />
-    <Route path="/users/edit/:id" element={<UserEdit />} />
+    {/* Admin Only Routes */}
+    <Route path="/" element={<AdminRoute><Home /></AdminRoute>} />
+    <Route path="/users" element={<AdminRoute><Users /></AdminRoute>} />
+    <Route path="/users/create" element={<AdminRoute><UserCreate /></AdminRoute>} />
+    <Route path="/users/edit/:id" element={<AdminRoute><UserEdit /></AdminRoute>} />
+    <Route path="/products/create" element={<AdminRoute><ProductCreate /></AdminRoute>} />
+
+    {/* Shared Customer & Admin Routes */}
     <Route path="/products" element={<Products />} />
-    <Route path="/products/create" element={<ProductCreate />} />
-    <Route path="/products/edit/:id" element={<ProductEdit />} />
     <Route path="/orders" element={<Orders />} />
     <Route path="/orders/create" element={<OrderCreate />} />
-    <Route path="/orders/edit/:id" element={<OrderEdit />} />
+    <Route path="/payments" element={<Payments />} />
   </Route>
 </Routes>
 ```
@@ -124,9 +126,9 @@ Simple idea:
 Meaning:
 
 - `/login` opens the login page.
-- `/users` opens the users table page.
-- `/users/create` opens the create user form.
-- `/users/edit/5` opens edit form for user with id `5`.
+- `/users` opens the users table page (Blocked by `AdminRoute` if not Admin).
+- `/products` opens the products list (Accessible by both Users and Admins).
+- `/orders/create` adapts to the role: Customers see a dynamic product dropdown with auto-calculated prices and hidden/locked User IDs. Admins see the full form.
 
 ---
 
