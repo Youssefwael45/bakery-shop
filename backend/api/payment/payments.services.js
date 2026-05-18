@@ -114,16 +114,19 @@ router.get('/search', (req, res) => {
     
     const searchTerm = `%${search}%`;
     const query = `
-        SELECT * FROM payments 
-        WHERE payment_method LIKE ? 
-           OR amount LIKE ? 
-           OR user_id LIKE ?
-           OR payment_date LIKE ?
-        ORDER BY id ASC
+        SELECT p.* FROM payments p
+        LEFT JOIN users u ON p.user_id = u.id
+        WHERE p.payment_method LIKE ? 
+           OR p.amount LIKE ? 
+           OR p.user_id LIKE ?
+           OR p.payment_date LIKE ?
+           OR u.name LIKE ?
+           OR u.email LIKE ?
+        ORDER BY p.id ASC
         LIMIT 50
     `;
     
-    con.query(query, [searchTerm, searchTerm, searchTerm, searchTerm], function (err, result, fields) {
+    con.query(query, [searchTerm, searchTerm, searchTerm, searchTerm, searchTerm, searchTerm], function (err, result, fields) {
         if (err) {
             return res.status(500).json({"Status": "Error", "Message": err.message});
         }

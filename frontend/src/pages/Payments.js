@@ -77,7 +77,7 @@ function Payments() {
         <input
           type="text"
           className="form-control"
-          placeholder="Search payments by method, amount, or user ID..."
+          placeholder="Search payments by method, amount, or customer..."
           value={search}
           onChange={handleSearchChange}
           style={{ maxWidth: '400px' }}

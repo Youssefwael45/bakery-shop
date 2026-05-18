@@ -88,7 +88,10 @@ a {
     flex-grow: 1;
 }
 
-.nav-item {
+.nav-item
+
+/*products,my orders,reviews,payments,in sidebar text*/
+    {
     display: flex;
     align-items: center;
     padding: 10px 12px;
@@ -190,8 +193,7 @@ a {
 }
 
 .btn-primary
-
-/*Add user/ review/ order/ deliverybutton color */
+/*Add user/ review/ order/ delivery button color */
     {
     background-color: #0284c7;
     color: white;
@@ -203,7 +205,7 @@ a {
     color: white;
 }
 
-/* "NO" Secondary button color (Cancel/Back) GO TO LINE 424 to 441 */
+/* "NO"  button color (Cancel/Back) in admin pages only GO TO LINE 424 to 441 */
 .btn-secondary {
     background-color: white;
     color: #374151;
@@ -281,39 +283,43 @@ go to users.js page in line 93 */
     font-weight: 600;
 }
 
-.badge-success
-
-/* Success badge color (Delivered/5-Star) */
+.badge-success /* ANY GREEN BUTTON 
+ (Delivered status & 5-Star in reviews & cash method in user and admin pages) */
     {
     background-color: #22c55e;
     color: white;
 }
 
-/* Warning badge color (Pending/3-Star) */
-.badge-warning {
+
+.badge-warning /* ANY "YELLOW BUTTON"
+  badge warning (Pending / 3-Star rate of average button) */
+{
     background-color: #eab308;
     color: white;
 }
 
-.badge-danger
+.badge-danger /* ANY "RED BUTTON"
+Admin role & cancelled status & 2/5 rate button color*/
 
-/*Admin button color*/
     {
     background-color: #ef4444;
     color: white;
 }
 
 
-/* Info badge color (Card payment method) */
-.badge-info {
+
+.badge-info /* 
+ ("blue "Card payment method in order details of admin ) */
+{
     background-color: #17a2b8;
     color: white;
 }
 
-/* User button color*/
 
-.badge-secondary {
-    background-color: #6c7d6e;
+.badge-secondary /* ANY "GREY Button"
+"User role" & "preparing status" & "instapay or online" method button color*/
+   
+{ background-color: #6c7d6e;
     color: white;
 }
 
@@ -424,10 +430,10 @@ go to users.js page in line 93 */
 
 .btn-secondary-form
 
-/* Secondary form cancel/back to list button color */
+/* Cancel & Back to list button in user's & admin form */
     {
     background-color: white;
-    color: #374151;
+    color: #51373e;
     border: 1px solid #d1d5db;
     padding: 9px 16px;
     border-radius: 6px;

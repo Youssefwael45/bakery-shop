@@ -33,7 +33,7 @@ function Layout() {
         <nav className="sidebar-nav">
           {isAdmin ? (
             <>
-              <Link to="/" className="nav-item">Dashboard</Link>
+              <Link to="/" className="nav-item"> Admin Dashboard</Link>
               <Link to="/users" className="nav-item">Users</Link>
               <Link to="/products" className="nav-item">Products</Link>
               <Link to="/orders" className="nav-item">Orders</Link>
