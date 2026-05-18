@@ -174,7 +174,7 @@ a {
     margin-bottom: 20px;
 }
 
-/* Buttons (Lines 177 to 235) */
+/* all Buttons design (Lines 177 to 235) */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -191,7 +191,7 @@ a {
 
 .btn-primary
 
-/*Add user button color */
+/*Add user/ review/ order/ deliverybutton color */
     {
     background-color: #0284c7;
     color: white;
@@ -203,19 +203,20 @@ a {
     color: white;
 }
 
-/* Secondary button color (Cancel/Back) */
+/* "NO" Secondary button color (Cancel/Back) GO TO LINE 424 to 441 */
 .btn-secondary {
     background-color: white;
     color: #374151;
     border: 1px solid #d1d5db;
 }
 
-/* Secondary button background color (Cancel/Back) */
+/* NO Secondary button background color (Cancel/Back) */
 .btn-secondary:hover {
     background-color: #f9fafb;
 }
 
-/* Icon action button color (Edit/Delete) */
+/* Icon action button color(Edit/Delete)
+go to users.js page in line 93 */
 .btn-icon {
     background: none;
     border: none;
@@ -403,8 +404,8 @@ a {
 }
 
 .btn-primary-form
-
 /* Primary form submit button color */
+
     {
     background-color: #0284c7;
     color: white;
@@ -423,7 +424,7 @@ a {
 
 .btn-secondary-form
 
-/* Secondary form cancel button color */
+/* Secondary form cancel/back to list button color */
     {
     background-color: white;
     color: #374151;
@@ -443,8 +444,8 @@ a {
 }
 
 .btn-save
-
 /* Save action button color */
+
     {
     background-color: #10b981;
     color: white;
@@ -461,9 +462,7 @@ a {
     background-color: #059669;
 }
 
-/* ==============================
- * Order Products List (in OrderEdit)
- * ============================== */
+/* Order Products List (in OrderEdit) */
 .order-products-list {
     display: flex;
     flex-direction: column;
