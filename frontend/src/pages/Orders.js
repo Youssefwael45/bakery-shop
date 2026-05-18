@@ -82,7 +82,7 @@ function Orders() {
         <input
           type="text"
           className="form-control"
-          placeholder="Search orders by status, amount, or user ID..."
+          placeholder="Search orders by status, amount, or customer..."
           value={search}
           onChange={handleSearchChange}
           style={{ maxWidth: '400px' }}

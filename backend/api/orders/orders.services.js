@@ -262,15 +262,18 @@ router.get('/search', (req, res) => {
         FROM orders o
         LEFT JOIN order_products op ON o.id = op.order_id
         LEFT JOIN products p ON op.product_id = p.id
+        LEFT JOIN users u ON o.users_id = u.id
         WHERE o.status LIKE ? 
            OR o.total_amount LIKE ? 
            OR o.users_id LIKE ?
+           OR u.name LIKE ?
+           OR u.email LIKE ?
         GROUP BY o.id
         ORDER BY o.id ASC
         LIMIT 50
     `;
 
-    con.query(query, [searchTerm, searchTerm, searchTerm], function (err, result, fields) {
+    con.query(query, [searchTerm, searchTerm, searchTerm, searchTerm, searchTerm], function (err, result, fields) {
         if (err) {
             return res.status(500).json({ "Status": "Error", "Message": err.message });
         }
