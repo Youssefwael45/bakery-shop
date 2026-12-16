@@ -1,403 +1,230 @@
-# 🍰 Bakery Shop - Full Stack Application
+# 🥐 Bakery Shop: Full-Stack Management System
 
-A complete learning project demonstrating how to build a modern full-stack application with a **Node.js/Express API backend** and a **React frontend**, with proper architecture and best practices.
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
+![React](https://img.shields.io/badge/React_19-61DAFB?logo=react&logoColor=black)
+![MUI](https://img.shields.io/badge/Material_UI-007FFF?logo=mui&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 
-## 📚 What You'll Learn
-
-This project teaches:
-- ✅ Building RESTful APIs with Express.js
-- ✅ Database integration with MySQL
-- ✅ Many-to-Many (M:M) relationships with associative entities
-- ✅ Preventing deletion of related records
-- ✅ Search across any column using `LIKE`
-- ✅ JWT authentication and authorization
-- ✅ Connecting React to APIs with Axios
-- ✅ State management with React Context
-- ✅ Component-based architecture
-- ✅ Form handling, validation, and dynamic dropdowns
-- ✅ Data tables, UI with custom CSS, and visual Badges
-- ✅ CORS and API security
-- ✅ Environment variables and configuration
-- ✅ Role-Based Access Control (RBAC) & Data Isolation
+A full-stack web application for running a bakery. It covers **products, customers, orders, payments, deliveries and reviews**.
+It has a **REST API** built with Node.js and Express on a **MySQL** database, and a **React + Material UI** admin dashboard with role-based access.
 
 ---
 
-## 🏗️ Project Structure
+## ✨ Features
 
-```
-bakery_shop/
-├── backend/                    # Node.js Express API Server
-│   ├── api/
-│   │   ├── delivery/          # Delivery API routes
-│   │   ├── orders/            # Orders API routes (with M:M support)
-│   │   ├── payment/           # Payment API routes
-│   │   ├── products/          # Products API routes (with delete protection)
-│   │   ├── reviews/           # Reviews API routes
-│   │   ├── search/            # Generic search service
-│   │   └── users/             # Users API routes
-│   ├── oop_server.js          # Main server file
-│   ├── .env                   # Database credentials
-│   ├── .env.example           # Env template
-│   ├── package.json
-│   └── node_modules/
-│
-├── frontend/                   # React Application
-│   ├── public/                # Static files
-│   ├── src/
-│   │   ├── components/        # Reusable components
-│   │   │   ├── Navbar.js
-│   │   │   ├── DataTable.js
-│   │   │   ├── FormModal.js
-│   │   │   └── PrivateRoute.js
-│   │   ├── pages/             # Page components
-│   │   │   ├── Home.js
-│   │   │   ├── Products.js
-│   │   │   ├── ProductCreate.js
-│   │   │   ├── ProductEdit.js
-│   │   │   ├── Orders.js
-│   │   │   ├── OrderCreate.js
-│   │   │   ├── OrderEdit.js
-│   │   │   ├── Delivery.js
-│   │   │   ├── Payments.js
-│   │   │   ├── Reviews.js
-│   │   │   ├── Users.js
-│   │   │   └── login.js
-│   │   ├── services/          # API services
-│   │   │   └── api.js         # Axios instance & API calls
-│   │   ├── contexts/          # React Context for state
-│   │   │   └── Authcontext.js
-│   │   ├── assets/
-│   │   │   └── style.css      # Main styles (includes .btn-save)
-│   │   ├── App.js
-│   │   ├── index.js
-│   │   └── theme.js
-│   ├── package.json
-│   └── node_modules/
-│
-├── bakery_shop (5).sql         # Database schema
-├── package.json               # Root scripts
-└── README.md                  # This file
+- **Authentication and roles:** login with protected routes. *Admin* users manage everything; *customers* can browse products, place orders, pay and leave reviews.
+- **Full CRUD** for 6 resources: users, products, orders, payments, deliveries and reviews.
+- **Order line items:** each order holds many products with quantities (a many-to-many link through `order_products`).
+- **Checkout flow:** order → payment → delivery, with a tracking number and estimated or actual delivery dates.
+- **Search:** a search endpoint for each resource, plus simple, general and advanced search routes.
+- **Data grids:** sortable, paginated tables (MUI X DataGrid) with modal forms for create and edit.
+- **Configurable:** database credentials, port and allowed CORS origins all come from `.env`.
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    U([👤 Admin / Customer]) --> FE
+
+    subgraph FE[Frontend · React 19 + MUI]
+        R[React Router<br/>PrivateRoute / AdminRoute]
+        P[Pages<br/>Users · Products · Orders<br/>Payments · Delivery · Reviews · Checkout]
+        C[AuthContext]
+        AX[Axios API service]
+        R --> P --> AX
+        C --> R
+    end
+
+    AX -- "HTTP / JSON<br/>REST" --> API
+
+    subgraph BE[Backend · Node.js + Express 5]
+        API[oop_server.js<br/>CORS · body-parser · dotenv]
+        RT[Routers<br/>/api/users · /api/products · /api/orders<br/>/api/payments · /api/delivery · /api/reviews]
+        API --> RT
+    end
+
+    RT -- "mysql2<br/>parameterized SQL" --> DB[(MySQL<br/>bakery_shop)]
 ```
 
 ---
 
-## 🚀 Quick Start
+## 🗄️ Database Design (ERD)
+
+```mermaid
+erDiagram
+    USERS ||--o{ ORDERS : places
+    USERS ||--o{ PAYMENTS : makes
+    USERS ||--o{ REVIEWS : writes
+    ORDERS ||--o{ ORDER_PRODUCTS : contains
+    PRODUCTS ||--o{ ORDER_PRODUCTS : "appears in"
+    PRODUCTS ||--o{ ORDERS : "main product"
+    ORDERS ||--o{ PAYMENTS : "paid by"
+    ORDERS ||--o| DELIVERY : "shipped as"
+
+    USERS {
+        int id PK
+        varchar name
+        varchar email
+        varchar password
+        enum role "admin / customer"
+        int Phone_number
+        varchar Address
+    }
+    PRODUCTS {
+        int id PK
+        varchar name
+        varchar category
+        int price
+    }
+    ORDERS {
+        int id PK
+        datetime date
+        varchar status
+        int total_amount
+        int users_id FK
+        int products_id FK
+    }
+    ORDER_PRODUCTS {
+        int id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+    }
+    PAYMENTS {
+        int id PK
+        datetime payment_date
+        varchar payment_method
+        int amount
+        int user_id FK
+        int orders_id FK
+    }
+    DELIVERY {
+        int id PK
+        varchar address
+        varchar status
+        int tracking_number
+        datetime estimated_date
+        datetime actual_date
+        int arrival_time
+        int orders_id FK
+    }
+    REVIEWS {
+        int id PK
+        int rate
+        varchar text
+        int user_id FK
+    }
+```
+
+The schema (tables, keys and constraints, with no data) is in [`database/schema.sql`](database/schema.sql).
+
+---
+
+## 🔌 REST API
+
+Base URL: `http://localhost:5000/api`
+
+| Resource | Method | Endpoint | Description |
+|---|---|---|---|
+| **Users** | `POST` | `/users/login` | Log in with email and password |
+| | `GET` / `POST` | `/users` | List / create users |
+| | `PUT` / `DELETE` | `/users/:id`, `/users` | Update / delete a user |
+| | `GET` | `/users/search` | Search users |
+| **Products** | `GET` / `POST` | `/products` | List / create products |
+| | `PUT` / `DELETE` | `/products/:id`, `/products` | Update / delete |
+| | `GET` | `/products/search` | Search by name or category |
+| **Orders** | `GET` / `POST` | `/orders` | List / create orders |
+| | `PUT` / `DELETE` | `/orders/:id`, `/orders` | Update / delete |
+| | `GET` / `POST` / `DELETE` | `/orders/:id/products` | Manage an order's line items |
+| **Payments** | `GET` / `POST` / `PUT` / `DELETE` | `/payments` | Payment CRUD, plus `/payments/search` |
+| **Delivery** | `GET` / `POST` / `PUT` / `DELETE` | `/delivery` | Delivery CRUD, plus `/delivery/search` |
+| **Reviews** | `GET` / `POST` / `PUT` / `DELETE` | `/reviews` | Review CRUD, plus `/reviews/search` |
+
+Every response is JSON in the form `{ "Status": "OK" | "Error", "Message": ..., ... }`.
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, React Router, Material UI 7, MUI X DataGrid, Axios, Context API |
+| Backend | Node.js, Express 5, mysql2, dotenv, CORS, body-parser, nodemon |
+| Database | MySQL / MariaDB (7 tables, 1-to-many and many-to-many relations) |
+| Tools | Postman, phpMyAdmin / XAMPP, Git |
+
+---
+
+## 📁 Project Structure
+
+```
+bakery-shop/
+├── backend/
+│   ├── oop_server.js          # Express app, CORS, MySQL connection
+│   ├── .env.example           # Environment variables template
+│   └── api/
+│       ├── users/             # users.services.js  (CRUD + login + search)
+│       ├── products/          # products.services.js
+│       ├── orders/            # orders.services.js (+ order line items)
+│       ├── payment/           # payments.services.js
+│       ├── delivery/          # delivery.services.js
+│       ├── reviews/           # reviews.services.js
+│       └── search/            # simple / general / advanced search
+├── frontend/
+│   └── src/
+│       ├── pages/             # Users, Products, Orders, Payments, Delivery, Reviews, Checkout, Login
+│       ├── components/        # DataTable, FormModal, Layout, Navbar, PrivateRoute
+│       ├── contexts/          # AuthContext
+│       ├── services/          # Axios API client
+│       └── theme.js           # MUI theme
+└── database/
+    └── schema.sql             # MySQL schema (no data)
+```
+
+---
+
+## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js (v14 or higher)
-- npm or yarn
-- MySQL database (MariaDB 10.4+ works)
+- Node.js 18 or newer
+- MySQL 8 or MariaDB (XAMPP works)
 
-### Installation
-
+### 1. Database
 ```bash
-npm install
-cd backend && npm install
-cd ..\frontend && npm install
-cd ..
+mysql -u root -p -e "CREATE DATABASE bakery_shop;"
+mysql -u root -p bakery_shop < database/schema.sql
 ```
 
-Create `backend/.env` from the example and update with your MySQL credentials:
-
-```env
-PORT=5000
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=
-DB_NAME=bakery shop
-CORS_ORIGINS=http://localhost:3000
-```
-
-Import the database:
-```bash
-mysql -u root -p "bakery shop" < "bakery_shop (5).sql"
-```
-
-Start both apps:
-
-```bash
-npm start
-```
-
-Or use PowerShell:
-```powershell
-.\runAll.ps1
-```
-
-- **Backend**: http://localhost:5000
-- **Frontend**: http://localhost:3000
-
----
-
-## 📖 How It Works
-
-### Backend Architecture
-
-```
-Frontend (React)
-      ↓
-   Axios (HTTP)
-      ↓
-Express API (http://localhost:5000/api)
-      ↓
-MySQL Database
-```
-
-**API Endpoints:**
-```
-GET    /api/products              → Get all products
-GET    /api/products/search       → Search products by name, category, price
-POST   /api/products              → Create new product
-PUT    /api/products/:id          → Update product
-DELETE /api/products?id=:id       → Delete product (blocked if in orders)
-
-GET    /api/orders                → Get all orders (with product names via M:M)
-GET    /api/orders/:id/products   → Get products for an order
-POST   /api/orders/:id/products   → Add product to order
-DELETE /api/orders/:id/products   → Remove product from order
-POST   /api/orders                → Create new order
-PUT    /api/orders/:id            → Update order
-
-GET    /api/users                 → Get all users
-GET    /api/users/search          → Search users by name, email, role, phone, address
-POST   /api/users                 → Create new user
-
-GET    /api/payments              → Get all payments
-GET    /api/payments/search       → Search payments by method, amount, user_id
-POST   /api/payments              → Create payment (user_id from req.user.id)
-```
-
-### Frontend Architecture
-
-```
-App.js (Main Component)
-├── Navbar (Navigation)
-├── PrivateRoute (Protected routes)
-└── Pages
-    ├── Home
-    ├── Products  (with search)
-    ├── Orders    (with search + product names)
-    ├── Users     (with search)
-    ├── Delivery  (with search)
-    ├── Payments  (with search)
-    └── Reviews   (with search)
-
-AuthContext (Global State)
-├── User authentication
-├── JWT token management
-└── User permissions
-
-Services (api.js)
-├── Axios instance with interceptors
-├── API endpoints (CRUD + search)
-└── Order-product M:M helpers
-```
-
----
-
-## 🔌 API Connection (How Frontend Talks to Backend)
-
-### 1. **Setup Axios Instance** (`src/services/api.js`)
-```javascript
-import axios from 'axios';
-
-const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL,
-  withCredentials: true,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
-
-// Add JWT token to every request
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-export default api;
-```
-
-### 2. **Search Example**
-```javascript
-import api from '../services/api';
-
-function Products() {
-  const [products, setProducts] = useState([]);
-  const [search, setSearch] = useState('');
-
-  const fetchProducts = (searchTerm = '') => {
-    const url = searchTerm 
-      ? `/products/search?search=${encodeURIComponent(searchTerm)}`
-      : '/products';
-    api.get(url).then(res => setProducts(res.data));
-  };
-
-  return (
-    <input 
-      type="text" 
-      placeholder="Search..."
-      value={search}
-      onChange={(e) => { setSearch(e.target.value); fetchProducts(e.target.value); }}
-    />
-  );
-}
-```
-
----
-
-## 🛠️ Tech Stack
-
-### Backend
-- **Express.js** - API framework
-- **MySQL2** - Database driver
-- **JWT** - Authentication
-- **CORS** - Cross-Origin Resource Sharing
-- **Nodemon** - Auto-reload during development
-- **Dotenv** - Environment variables
-
-### Frontend
-- **React** - UI library
-- **React Router DOM** - Client-side routing
-- **Axios** - HTTP requests
-- **Context API** - State management
-- **React Scripts** - Build tools
-
----
-
-## 📦 Available Scripts
-
-### From Root Directory
-
-**Start both servers:**
-```bash
-npm start
-```
-
-### From Backend Directory
+### 2. Backend
 ```bash
 cd backend
-npm start              # Start server with nodemon
-```
-
-### From Frontend Directory
-```bash
-cd frontend
-npm start              # Start React dev server
-npm run build          # Build for production
-```
-
----
-
-## 🔐 Security Features
-
-✅ **JWT Authentication** - Secure token-based auth
-✅ **Password Hashing** - Secure password storage
-✅ **CORS** - Controlled access from frontend
-✅ **Authorization Headers** - Token validation on API
-✅ **Protected Routes** - Frontend route protection using PrivateRoute & AdminRoute
-✅ **Environment Variables** - Secret management
-✅ **Prevent Related Deletion** - Cannot delete products that exist in orders
-✅ **Role-Based Access Control (RBAC)** - Distinguishes between Admin/Manager (full access) and Standard User (read-only, filtered views)
-✅ **Data Isolation** - Users can only view and manage their own orders, payments, and reviews
-
----
-
-## 📝 Database
-
-The project uses **MySQL** with the schema defined in `bakery_shop (5).sql`.
-
-To setup database:
-```bash
-mysql -u root -p < "bakery_shop (5).sql"
-```
-
-**Key Tables:**
-- `users` - User accounts and authentication
-- `products` - Bakery products
-- `orders` - Customer orders
-- `order_products` - **Associative entity** for M:M between orders and products
-- `delivery` - Delivery information
-- `payments` - Payment records (includes `user_id`)
-- `reviews` - Product reviews
-
----
-
-## 🎯 Key Learning Points
-
-1. **Separation of Concerns** - Backend logic separate from frontend
-2. **RESTful Design** - Proper HTTP methods and status codes
-3. **Authentication** - JWT tokens for secure access
-4. **API Consumption** - How React talks to backend via Axios
-5. **Error Handling** - Try-catch and error responses
-6. **State Management** - React Context for global state
-7. **Environment Config** - Using .env files for sensitive data
-8. **Component Reusability** - DataTable, FormModal components
-9. **Data Validation** - Frontend and backend validation
-10. **Many-to-Many Relationships** - Using associative entities (`order_products`)
-11. **Search Any Column** - Using `LIKE` with `OR` across multiple columns
-12. **Prevent Deleting Related Records** - Check foreign key relationships before delete
-13. **Role-Based Access Control (RBAC)** - Implementing distinct Admin vs Customer experiences on the frontend
-14. **Dynamic Data Fetching** - Fetching associative data (e.g., User Names instead of raw IDs) for clean, user-friendly tables
-
----
-
-## 🐛 Troubleshooting
-
-### Backend won't start
-```bash
-cd backend
+cp .env.example .env      # then fill in your DB credentials
 npm install
-npm start
+npm start                 # http://localhost:5000
 ```
 
-### Frontend won't start
+### 3. Frontend
 ```bash
 cd frontend
 npm install
-npm start
+npm start                 # http://localhost:3000
 ```
 
-### Port already in use
-- Backend (5000): Change port in `backend/.env`
-- Frontend (3000): React will prompt to use another port
+---
 
-### Database connection error
-- Check MySQL is running
-- Verify credentials in `backend/.env` file
-- Ensure `bakery_shop (5).sql` is imported
-- Confirm `order_products` table exists
+## 🛣️ Possible Improvements
+- Hash passwords with **bcrypt** and issue **JWT** tokens on login
+- Input validation (e.g. `express-validator`) and central error handling
+- Use `DECIMAL` for prices and amounts, and add product images and stock levels
+- Docker Compose setup (MySQL, API and frontend)
 
 ---
 
-## 📚 Further Learning
+## 👤 Author
 
-- Express.js Documentation: https://expressjs.com/
-- React Documentation: https://react.dev/
-- MySQL Documentation: https://dev.mysql.com/doc/
-- JWT Guide: https://jwt.io/
-- Axios Documentation: https://axios-http.com/
-
----
-
-## 👨‍💻 Author Notes
-
-This project demonstrates professional practices for building full-stack applications:
-- ✅ Clean folder structure
-- ✅ API service layer
-- ✅ Proper component organization
-- ✅ Environment configuration
-- ✅ Authentication & authorization
-- ✅ Easy startup with npm scripts
-- ✅ Many-to-Many database design
-- ✅ Search inside entities
-- ✅ Related record protection
-
-Perfect for learning and production-ready patterns!
-
----
-
-**Happy Coding! 🚀**
+**Youssef Wael Mahmoud**
+[GitHub @Youssefwael45](https://github.com/Youssefwael45)
